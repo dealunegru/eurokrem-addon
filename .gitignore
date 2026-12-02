@@ -3,3 +3,5 @@
 .luarocks/
 luacov.*.out
 dist/
+branding/source/
+branding/out/

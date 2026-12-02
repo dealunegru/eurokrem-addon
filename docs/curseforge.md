@@ -16,6 +16,6 @@ Plater, Details and Questie already ship WoW Forever builds on CurseForge, so Fo
 2. `bash scripts/package.sh` runs the gate and builds `dist/Eurokrem-<version>.zip`.
 3. On the project page, choose *Upload File*, pick the zip, set the game version to the Forever version (16001), and paste the changelog section. Choose Release, not Beta, so the app offers it to everyone.
 
-## Later: automatic releases
+## Later: automatic uploads
 
-`.pkgmeta` is ready for the BigWigs packager. Push the repository to GitHub, add a `CF_API_KEY` secret, and use the `BigWigsMods/packager` action on tags. Each `git tag v0.2.0 && git push --tags` then uploads by itself. Until there is a GitHub remote, the manual upload above is enough.
+GitHub releases are already automatic (`docs/releasing.md`). To upload to CurseForge on the same tag, add the project id to the TOC (`## X-Curse-Project-ID:`), add a `CF_API_KEY` secret to the GitHub repository, and add a step running the `BigWigsMods/packager` action (it reads `.pkgmeta`). Until then, the manual upload above is enough.

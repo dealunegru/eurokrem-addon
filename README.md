@@ -1,12 +1,17 @@
 # EUROKREM
 
-Guild addon for &lt;EUROKREM&gt; on WoW Forever (Interface 16001). One window (`/ekr` or the minimap coin), five tabs:
+Horde guild addon for &lt;EUROKREM&gt; on WoW Forever (Interface 16001).
+
+**Download:** [latest release](https://github.com/dealunegru/eurokrem-addon/releases/latest). Take `Eurokrem-<version>.zip` under Assets, not "Source code", and extract it into `World of Warcraft\_forever_\Interface\AddOns`. Details are in `docs/install.md`.
+
+One window (`/ekr` or the minimap crest), six tabs:
 
 - **Boosts**: boosters post runs (dungeon, levels, spots, guild price, start). Guildies click *Ask spot*; the booster invites them from *My runs*. Lowbies post boost requests. Optional one-line announcement in /g, at most once every 5 minutes.
 - **Helpers**: members tick what they help with (quests, dungeons, crafting, summons, new players, gold advice) and list themselves for an hour. Help requests ping only the matching helpers.
 - **Crafters**: guild-wide recipe search. Each crafter's recipes are shared when they open their profession window.
 - **Events**: guild runs with Tank / Healer / DPS sign-ups and tentative.
-- **Guild**: message of the day, rules, welcome whisper and boost price cap (officers edit), members and the addon version each runs.
+- **Guild**: message of the day, rules, welcome whisper, boost price cap and Discord link (officers edit), members and the addon version each runs.
+- **Recruit**: the recruitment ad with a 15-minute cooldown, the Discord link to copy, and your own list of players met, with the whisper and the `/ginvite` line to copy.
 
 Everything syncs over the guild addon channel. A player logging in says what they have and one guildie sends what they missed. When a guildie runs a newer version, a banner says to update.
 
@@ -24,9 +29,11 @@ Eurokrem/             the addon folder (what goes into Interface/AddOns)
   Eurokrem.lua        events, slash commands, App actions
 scripts/check         the gate: lint, test, toc
 scripts/install.sh    copy Eurokrem/ into the AddOns folder next to this repository
-scripts/package.sh    gate, then dist/Eurokrem-<version>.zip for a CurseForge upload
+scripts/package.sh    gate, then dist/Eurokrem-<version>.zip
 spec/                 busted specs; spec/support/ holds the fake WoW API, the loader and a two-player world
-docs/                 mockup, install, in-game checks, CurseForge release
+docs/                 mockup, install, in-game checks, releasing, CurseForge
+branding/build.py     turns the artwork into Discord-ready files (the artwork itself stays local)
+.github/workflows/    release.yml: a pushed vX.Y.Z tag publishes the zip as a GitHub Release
 ```
 
 Built the same way as Guild Ledger (same widget kit, same stub, same gate), so the two look like a pair.

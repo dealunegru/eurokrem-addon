@@ -4,3 +4,4 @@ scripts/check text eol=lf
 *.toc text eol=lf
 scripts/package.sh text eol=lf
 scripts/install.sh text eol=lf
+.github/workflows/release.yml text eol=lf
