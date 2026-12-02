@@ -51,5 +51,6 @@ function DB.Guild(sv, guildKey)
   ensureTable(g, "versions")
   local mine = ensureTable(g, "mine")
   ensureTable(mine, "roles")
+  ensureTable(mine, "prospects") -- Recruit tab: players met, this player's own list
   return g
 end

@@ -21,6 +21,18 @@ ns.C = {
   REPLY_DELAY_MAX = 4,
   PRUNE_EVERY = 60,
 
+  -- Recruiting (Recruit tab)
+  AD_COOLDOWN = 900, -- 15 minutes between ads, so nobody gets reported for spam
+  DEFAULT_DISCORD = "discord.gg/S5UYrKhmNc",
+  DEFAULT_AD = "<EUROKREM> (Horde) is rising again! Old guild from vanilla & TBC, now rebuilding from scratch: "
+    .. "Discord, own guild addon, events. Relaxed, real life first. New players very welcome. Old EUROKREM members: come home! /w me",
+  SHORT_AD = "<EUROKREM> (Horde) is rebuilding! Vanilla/TBC guild back from the dead. Newbies welcome, relaxed, no drama. "
+    .. "Remember EUROKREM? Come home! /w me for an invite",
+  RECRUIT_WHISPER = "Hey! We're putting together a new guild, <EUROKREM>, and you played really well, so we'd love to have "
+    .. "you with us. Dungeons, raids, boosts, crafters and a Discord. Want an invite?",
+  -- Chat channels the ad can go to: number as /chatlist shows it in a capital city, and a label.
+  AD_CHANNELS = { { 2, "Trade (2)" }, { 4, "LookingForGroup (4)" }, { 1, "General (1)" } },
+
   -- How long each kind of record lives (seconds after it is made, or after its start time).
   TTL = {
     offer = 3 * 3600, -- after the run's start
@@ -47,7 +59,7 @@ ns.C = {
     craft = { prof = "string", rank = "number", maxRank = "number", recipes = "list" },
     event = { title = "string", start = "number", size = "number", note = "string?" },
     signup = { event = "string", role = "string", tentative = "boolean?" },
-    info = { rules = "string", welcome = "string", priceCap = "number" },
+    info = { rules = "string", welcome = "string", priceCap = "number", discord = "string?" },
   },
 
   ROLES = { "Quests", "Dungeons", "Crafting", "Summons", "New players", "Gold advice" },

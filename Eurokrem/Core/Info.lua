@@ -1,8 +1,9 @@
 local _, ns = ...
 local C, U, Store = ns.C, ns.U, ns.Store
 
--- Guild info, one record (id "info") that only officers write: rules, the welcome whisper, and the
--- boost price cap. Also spots "X has joined the guild." so one officer can send the welcome.
+-- Guild info, one record (id "info") that only officers write: rules, the welcome whisper, the
+-- boost price cap and the Discord invite. Also spots "X has joined the guild." so one officer can
+-- send the welcome.
 local Info = {}
 ns.Info = Info
 
@@ -15,6 +16,7 @@ function Info.Get(gdb, now)
     rules = r and r.rules or C.DEFAULT_RULES,
     welcome = r and r.welcome or C.DEFAULT_WELCOME,
     priceCap = r and r.priceCap or C.DEFAULT_PRICE_CAP,
+    discord = (r and r.discord and r.discord ~= "") and r.discord or C.DEFAULT_DISCORD,
     by = r and r.by or nil,
     t = r and r.t or nil,
   }
@@ -33,7 +35,12 @@ function Info.Make(by, f, gdb, now)
     return nil, "Welcome text may hold one %s (the new member's name) and no other %"
   end
   local old = Store.Get(gdb, Info.ID, now)
-  local rec = Store.New("info", by, { rules = U.Clean(f.rules, 230), welcome = welcome, priceCap = math.floor(cap) }, now, Info.ID)
+  local discord = f.discord
+  if discord == nil then
+    discord = old and old.discord or nil -- a save that does not touch the link keeps it
+  end
+  local rec = Store.New("info", by, { rules = U.Clean(f.rules, 230), welcome = welcome, priceCap = math.floor(cap),
+    discord = discord and U.Clean(discord, 60) or nil }, now, Info.ID)
   if old then
     rec.t = math.max(now, old.t + 1)
     rec.by = old.by -- the id keeps its first owner; the officer check is on the sender

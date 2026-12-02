@@ -39,7 +39,8 @@ read_globals = {
   -- EUROKREM: professions, party, chat, minimap
   "GetTradeSkillLine", "GetNumTradeSkills", "GetTradeSkillInfo", "GetCraftDisplaySkillLine", "GetNumCrafts",
   "GetCraftInfo", "C_TradeSkillUI", "C_PartyInfo", "InviteUnit", "ChatFrame_OpenChat", "GetGuildRosterMOTD",
-  "ERR_GUILD_JOIN_S", "Minimap", "GameFontNormalLarge", "print",
+  "ERR_GUILD_JOIN_S", "Minimap", "GameFontNormalLarge", "print", "UnitExists", "UnitIsPlayer", "UnitLevel",
+  "UnitFactionGroup",
 }
 
 -- Globals the addon owns. Top-level assignments in addon files (SLASH_* aliases, named frames)

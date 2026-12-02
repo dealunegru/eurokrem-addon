@@ -394,7 +394,7 @@ App.handlers = handlers
 
 local HELP = {
   "/ekr - open or close the window",
-  "/ekr boosts | helpers | crafters | events | guild - open on that tab",
+  "/ekr boosts | helpers | crafters | events | guild | recruit - open on that tab",
   "/ekr sync - ask the guild for anything you missed",
   "/ekr version - which version you run and the newest seen",
   "/ekr help - this list",

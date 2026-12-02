@@ -337,6 +337,11 @@ function Stub.setAddonVersion(v)
   S.addonVersion = v
 end
 
+--- The current target: { name, level, class, classFile, faction, player = false for an NPC }, or nil.
+function Stub.setTarget(t)
+  S.target = t
+end
+
 function Stub.setMotd(text)
   S.motd = text
 end
@@ -740,7 +745,29 @@ function Stub.install()
     if unit == "player" then
       return S.player, nil
     end
+    if unit == "target" and S.target then
+      return S.target.name, nil
+    end
     return nil
+  end)
+  install("UnitExists", function(unit)
+    return unit == "player" or (unit == "target" and S.target ~= nil)
+  end)
+  install("UnitIsPlayer", function(unit)
+    return unit == "player" or (unit == "target" and S.target ~= nil and S.target.player ~= false)
+  end)
+  install("UnitLevel", function(unit)
+    return unit == "target" and S.target and S.target.level or 60
+  end)
+  install("UnitClass", function(unit)
+    local t = unit == "target" and S.target or nil
+    return t and t.class or "Mage", t and t.classFile or "MAGE"
+  end)
+  install("UnitFactionGroup", function(unit)
+    if unit == "target" and S.target then
+      return S.target.faction or "Horde"
+    end
+    return "Horde"
   end)
 
   -- roster

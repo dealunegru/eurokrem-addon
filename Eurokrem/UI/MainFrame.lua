@@ -122,14 +122,15 @@ function UI.Create()
   local x = 12
   for _, key in ipairs(UI.tabOrder) do
     local def = UI.tabDefs[key]
-    local b = UI.Button(f, def.label, 108, 26, function()
+    local b = UI.Button(f, def.label, 98, 26, function()
       UI.SelectTab(key)
     end)
     b:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", x, 10)
     UI.tabButtons[key] = b
-    x = x + 112
+    x = x + 102
   end
-  UI.statusText = UI.Text(f, { w = 300, h = 14, justify = "RIGHT" })
+  -- six tabs end at x = 624; the status line takes the rest of the bottom bar
+  UI.statusText = UI.Text(f, { w = 250, h = 14, justify = "RIGHT" })
   UI.statusText:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 16)
 
   for _, key in ipairs(UI.tabOrder) do

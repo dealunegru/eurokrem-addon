@@ -12,12 +12,14 @@ local LEFT_W, RIGHT_W = 430, 434
 -- Actions
 ----------------------------------------------------------------------------------------------
 
-function UI.SaveInfo(rules, welcome, priceCap)
+--- discord is optional: nil keeps the saved link.
+function UI.SaveInfo(rules, welcome, priceCap, discord)
   local ctx = UI.Ctx()
   if not ctx.officer then
     return UI.Result(false, "Only officers can change the guild info")
   end
-  local rec, err = ns.Info.Make(ctx.me, { rules = rules, welcome = welcome, priceCap = priceCap }, ctx.gdb, ctx.now)
+  local rec, err = ns.Info.Make(ctx.me, { rules = rules, welcome = welcome, priceCap = priceCap, discord = discord },
+    ctx.gdb, ctx.now)
   if not rec then
     return UI.Result(false, err)
   end
@@ -90,10 +92,14 @@ local function build(content, T)
   T.welcome:SetPoint("TOPLEFT", right, "TOPLEFT", 10, -170)
 
   UI.Heading(right, "Boost price cap (gold)", 10, -200)
-  T.cap = UI.Input(right, 60, 20, { numeric = true, max = 4 })
-  T.cap:SetPoint("TOPLEFT", right, "TOPLEFT", 190, -198)
+  T.cap = UI.Input(right, 50, 20, { numeric = true, max = 4 })
+  T.cap:SetPoint("TOPLEFT", right, "TOPLEFT", 174, -198)
+  local dl = UI.Text(right, { x = 234, y = -202, w = 50, h = 14, color = COLOR.dim })
+  dl:SetText("Discord")
+  T.discord = UI.Input(right, RIGHT_W - 296, 20, { max = 60, placeholder = "discord.gg/..." })
+  T.discord:SetPoint("TOPLEFT", right, "TOPLEFT", 286, -198)
   T.save = UI.Button(right, "Save and share", 120, 22, function()
-    UI.SaveInfo(T.rules:GetText(), T.welcome:GetText(), T.cap:GetText())
+    UI.SaveInfo(T.rules:GetText(), T.welcome:GetText(), T.cap:GetText(), T.discord:GetText())
   end)
   T.save:SetPoint("TOPLEFT", right, "TOPLEFT", 10, -228)
   T.infoBy = UI.Text(right, { x = 140, y = -232, w = RIGHT_W - 150, h = 14, color = COLOR.dim })
@@ -138,10 +144,14 @@ local function refresh(ctx, T)
   if not T.cap.ekFocused then
     UI.SetInput(T.cap, tostring(info.priceCap))
   end
+  if not T.discord.ekFocused then
+    UI.SetInput(T.discord, info.discord)
+  end
   T.rules:SetShown(ctx.officer)
   T.rulesText:SetShown(not ctx.officer)
   T.welcome:EnableMouse(ctx.officer)
   T.cap:EnableMouse(ctx.officer)
+  T.discord:EnableMouse(ctx.officer)
   UI.SetEnabled(T.save, ctx.officer, "Only officers can change the guild info")
   T.infoBy:SetText(info.by and format("Last saved %s", date("%d %b %H:%M", info.t)) or "Defaults (never saved)")
 

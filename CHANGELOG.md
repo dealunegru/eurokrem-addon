@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 (2026-12-03)
+
+Recruiting.
+
+- New Recruit tab: the recruitment ad with long and short versions, a character count, a channel picker and a Post button limited to once every 15 minutes.
+- The Discord invite in a copy box. Officers set the link in the Guild tab, and it syncs like the other guild info.
+- Players you met: add your target, whisper them the recruit text, track new / whispered / invited / joined / declined, and copy the ready /ginvite line. The game only accepts guild invites typed or from its own menus.
+
 ## 0.2.0 (2026-12-02)
 
 Horde edition.
