@@ -1,0 +1,292 @@
+<title>EUROKREM addon mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a guild tool, shown in-game
+   IDEA the real in-game window, same flat dark-gold kit as Guild Ledger (WHITE8X8 fills, 1px gold edge, bottom tabs)
+   PICTURE the addon window itself, clickable, five tabs with live sample data
+   COLOUR fixed world palette: near-black brown ground, parchment ink, gold edge, EUROKREM blue-and-gold crest, WoW class colours
+   TYPE Cinzel for the window title + Alegreya Sans for everything else
+   LAYOUT window centred at up to 1120px on a dark backdrop; plan notes in a band below; phone: window full width, lists stack */
+:root{color-scheme:dark;--bg:#0c0a08;--win:#17130e;--panel:#1d1812;--row:#1f1a13;--rowa:#18140f;--edge:#8c6d29;--edge2:#4a3d22;--gold:#ffd04d;--ink:#e8dcc0;--dim:#b3a582;--green:#59d959;--red:#e65a4d;--blue:#3b6fd8;--cmd:#9fe0ff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:15px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;margin:0;background:radial-gradient(ellipse at 50% 0,#2a2218,#0c0a08 70%) fixed}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+.lead{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-bottom:14px}
+.lead h1{font:700 clamp(26px,4vw,38px)/1.05 Cinzel,serif;color:var(--gold);margin:0;letter-spacing:-.01em}
+.lead p{margin:0;color:var(--dim);font-size:15px}
+.win{background:var(--win);border:1px solid var(--edge);box-shadow:0 0 0 1px #000,0 18px 50px #000a;display:flex;flex-direction:column;height:min(720px,calc(100svh - 40px));min-height:560px}
+.tb{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 8px 0 10px;background:linear-gradient(#2c2416,#1c170f);border-bottom:1px solid var(--edge)}
+.crest{width:28px;height:28px;flex:none}
+.tb h2{font:700 18px Cinzel,serif;color:var(--gold);margin:0;letter-spacing:.04em}
+.tb .meta{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .x{margin-left:auto;width:26px;height:26px;border:1px solid var(--edge);background:#3d1510;color:#ffd9d0;font:700 14px Arial;cursor:pointer;flex:none}
+.upd{flex:none;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#14233f;border-bottom:1px solid #2f4f8a;font-size:14px;flex-wrap:wrap}
+.upd b{color:#9cc2ff}
+.body{flex:1;min-height:0;padding:12px;overflow:hidden;display:flex;flex-direction:column}
+.pane{display:none;flex:1;min-height:0;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+.tabs{flex:none;display:flex;gap:4px;padding:0 10px;border-top:1px solid var(--edge);background:#0f0c09;overflow-x:auto}
+.tab{padding:0 16px;height:34px;margin-top:-1px;background:#221c13;color:#cdbd90;border:1px solid var(--edge2);border-top:none;cursor:pointer;font:500 15px "Alegreya Sans",sans-serif;white-space:nowrap}
+.tab:hover{color:#fff}
+.tab.on{background:#4a3a17;color:var(--gold);border-color:var(--edge);font-weight:700}
+.tab .n{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#7a2a1d;color:#fff;font-size:12px;line-height:17px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:none}
+.grow{flex:1}
+input[type=text],select{height:30px;background:#0d0b08;color:var(--ink);border:1px solid var(--edge2);padding:0 8px;font:15px "Alegreya Sans",sans-serif}
+input[type=text]{width:220px}
+.btn{height:30px;padding:0 12px;background:#2a2114;color:var(--ink);border:1px solid var(--edge);cursor:pointer;font:500 14px "Alegreya Sans",sans-serif;white-space:nowrap}
+.btn:hover{background:#3a2d17;color:#fff}
+.btn.pri{background:#5a4215;color:var(--gold)}
+.btn.sm{height:24px;padding:0 8px;font-size:13px}
+.btn.on{border-color:var(--gold);color:var(--gold);background:#4a3a17}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;flex:1;min-height:0}
+.card{background:var(--panel);border:1px solid var(--edge2);display:flex;flex-direction:column;min-height:0}
+.card h3{margin:0;padding:7px 10px;font:700 15px "Alegreya Sans",sans-serif;color:var(--gold);border-bottom:1px solid var(--edge2);display:flex;gap:8px;align-items:center;flex:none}
+.card h3 span{color:var(--dim);font-weight:400;font-size:13px}
+.card h3 .btn{margin-left:auto}
+.in{overflow:auto;flex:1;min-height:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:#2c2312;color:var(--gold);text-align:left;padding:5px 8px;font-weight:500;white-space:nowrap;font-size:13px}
+td{padding:5px 8px;border-bottom:1px solid #2a2319;white-space:nowrap}
+tbody tr:nth-child(even) td{background:var(--rowa)}
+tbody tr:hover td{background:#2e2414}
+.wrapc{white-space:normal}
+.dim{color:var(--dim)}
+.on-dot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+.off-dot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:6px;vertical-align:1px}
+.tag{display:inline-block;padding:0 7px;border:1px solid var(--edge2);background:#2a2216;font-size:12.5px;margin:1px 2px 1px 0;white-space:nowrap}
+.tag.g{color:#8fe08f;border-color:#3d7a3d}.tag.y{color:var(--gold);border-color:#8a6d20}.tag.r{color:#ff9a8f;border-color:#8a3a30}.tag.b{color:#9cc2ff;border-color:#2f4f8a}
+.price{color:var(--gold);font-weight:700}
+.cmd{font:13px Consolas,monospace;color:var(--cmd);background:#0a0907;border:1px solid #2d3d45;padding:1px 6px;white-space:nowrap}
+.form{padding:10px;display:grid;gap:8px;font-size:14px}
+.form label{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center}
+.form input,.form select{width:100%}
+.pv{border:1px dashed var(--edge);background:#0e0c09;padding:8px;font-size:13.5px}
+.pv .g{color:#40ff40}
+.slots{display:flex;gap:3px}
+.slot{width:16px;height:16px;border:1px solid var(--edge2);background:#2a1512}
+.slot.f{background:#4a9d4a;border-color:#6bc46b}
+.roles{display:flex;gap:6px;flex-wrap:wrap}
+.meter{display:grid;grid-template-columns:60px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13.5px;padding:3px 10px}
+.meter i{display:block;height:10px;background:#0d0b08;border:1px solid var(--edge2)}
+.meter i b{display:block;height:100%;background:linear-gradient(#e0b649,#8a6b1e)}
+.note{font-size:13px;color:var(--dim);padding:6px 10px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:6px}
+.notes section{background:#15110c;border:1px solid var(--edge2);padding:12px 14px}
+.notes h4{margin:0 0 6px;font:700 16px Cinzel,serif;color:var(--gold)}
+.notes ul{margin:0;padding-left:18px;font-size:14.5px}
+.notes li{margin:3px 0}
+pre{overflow-x:auto;background:#0a0907;border:1px solid var(--edge2);padding:10px;font:13px/1.4 Consolas,monospace;color:#d8cba6;margin:6px 0 0}
+.small{font-size:13px;color:var(--dim)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr);overflow:auto}.cols .card{min-height:260px}.win{height:auto;min-height:0}.body{overflow:visible}}
+@media(max-width:600px){input[type=text]{width:100%}.tb .meta{display:none}table{font-size:13px}th,td{padding:5px 5px}.hide-s{display:none}}
+</style>
+
+<div class="band"><div class="wrap">
+ <div class="lead"><h1>EUROKREM guild addon</h1><p>Clickable mockup of the in-game window. WoW Forever, realm Daedralord. All names and listings are sample data.</p></div>
+
+ <div class="win" id="win">
+  <div class="tb">
+   <svg class="crest" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2h22v11c0 7-5 11-11 13C8 24 3 20 3 13z" fill="#1d3a7a" stroke="#ffd04d" stroke-width="1.5"/><g fill="#ffd04d"><path d="M14 6l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z"/><rect x="8" y="17" width="12" height="2"/></g></svg>
+   <h2>EUROKREM</h2>
+   <span class="meta">&lt;EUROKREM&gt; Daedralord · 38 online · 27 with addon</span>
+   <button class="x" title="Close">X</button>
+  </div>
+  <div class="upd"><b>New version 0.2.0</b><span>Krembot and 4 others already run it. You have 0.1.3. Update via CurseForge app, then /reload.</span><span class="grow"></span><button class="btn sm">Dismiss</button></div>
+  <div class="body">
+
+   <!-- BOOSTS -->
+   <div class="pane on" data-p="boosts">
+    <div class="bar">
+     <input type="text" id="bq" placeholder="Search dungeon or booster">
+     <select id="bf"><option value="">All dungeons</option></select>
+     <button class="btn on" data-bfree>Guild price</button>
+     <span class="grow"></span>
+     <button class="btn pri">+ Offer a run</button><button class="btn">Ask for a boost</button>
+    </div>
+    <div class="cols">
+     <div class="card"><h3>Open runs <span id="bc"></span></h3>
+      <div class="in"><table><thead><tr><th>Dungeon</th><th>Booster</th><th class="hide-s">Lvl</th><th>Spots</th><th>Price</th><th class="hide-s">When</th><th></th></tr></thead><tbody id="boffers"></tbody></table></div>
+     </div>
+     <div class="card"><h3>Boost requests <span>from guildies</span></h3>
+      <div class="in"><table><thead><tr><th>Player</th><th>Wants</th><th>Offers</th><th></th></tr></thead><tbody id="breq"></tbody></table></div>
+      <h3>Post preview <span>what /g sees</span></h3>
+      <div class="form"><div class="pv"><span class="g">[Guild] [Krembot]: [EKR] Boosting SM Cathedral 30-40, 3 spots left, 15g guild price. Whisper "inv". Leaving 21:00.</span></div>
+      <div class="small">One line, max once per 5 min per booster, so guild chat stays readable. Everyone else sees it in this tab.</div></div>
+     </div>
+    </div>
+   </div>
+
+   <!-- HELPERS -->
+   <div class="pane" data-p="helpers">
+    <div class="bar">
+     <span>I can help with:</span><span class="roles" id="myroles"></span>
+     <span class="grow"></span><button class="btn pri" id="avail">I'm available now</button>
+    </div>
+    <div class="cols">
+     <div class="card"><h3>Helpers online <span id="hc"></span></h3>
+      <div class="in"><table><thead><tr><th>Helper</th><th class="hide-s">Lvl</th><th>Helps with</th><th class="hide-s">Zone</th><th></th></tr></thead><tbody id="helpers"></tbody></table></div>
+     </div>
+     <div class="card"><h3>Help requests <span>shown to helpers</span><button class="btn sm">+ Ask</button></h3>
+      <div class="in" id="hreq"></div>
+      <div class="note">Asking pings online helpers who ticked that kind of help. Nobody else is disturbed.</div>
+     </div>
+    </div>
+   </div>
+
+   <!-- CRAFTERS -->
+   <div class="pane" data-p="crafters">
+    <div class="bar">
+     <input type="text" id="cq" placeholder="Search a recipe, e.g. Mooncloth" value="">
+     <select id="cf"><option value="">All professions</option></select>
+     <span class="grow"></span><span class="small">Recipes are read when a crafter opens their profession window.</span>
+    </div>
+    <div class="card" style="flex:1"><h3>Who can make it <span id="cc"></span></h3>
+     <div class="in"><table><thead><tr><th>Recipe</th><th>Profession</th><th>Crafters</th><th class="hide-s">Mats</th><th></th></tr></thead><tbody id="crafts"></tbody></table></div>
+    </div>
+   </div>
+
+   <!-- EVENTS -->
+   <div class="pane" data-p="events">
+    <div class="bar"><span class="small">Sign-ups sync over the guild addon channel. Times are realm time.</span><span class="grow"></span><button class="btn pri">+ New event</button></div>
+    <div class="cols">
+     <div class="card"><h3>Upcoming</h3><div class="in"><table><thead><tr><th>When</th><th>Event</th><th>Lead</th><th>Signed</th><th></th></tr></thead><tbody id="events"></tbody></table></div></div>
+     <div class="card"><h3 id="evt"></h3><div class="in" id="evd"></div></div>
+    </div>
+   </div>
+
+   <!-- GUILD -->
+   <div class="pane" data-p="guild">
+    <div class="cols">
+     <div class="card"><h3>Members and addon version <span id="vc"></span></h3>
+      <div class="in"><table><thead><tr><th>Name</th><th>Lvl</th><th class="hide-s">Rank</th><th>Addon</th><th class="hide-s">Last seen</th></tr></thead><tbody id="roster"></tbody></table></div>
+     </div>
+     <div class="card"><h3>Guild info</h3>
+      <div class="in">
+       <div class="note"><b style="color:var(--gold)">Message of the day</b><br>Raid Thursday 20:30, ZG. Boosts free for anyone under 30. Be nice in /g.</div>
+       <div class="note"><b style="color:var(--gold)">Welcome whisper for new members</b><br>"Welcome to EUROKREM! Type /ekr for boosts, helpers and crafters. Ask anything in /g."</div>
+       <div class="note"><b style="color:var(--gold)">Guild rules</b><br>1. No ninja looting. 2. Boost prices for guildies are capped at 20g. 3. English or Romanian in /g. 4. Help lowbies when you can.</div>
+       <h3>Addon versions</h3>
+       <div id="vers"></div>
+      </div>
+     </div>
+    </div>
+   </div>
+
+  </div>
+  <div class="tabs" id="tabs"></div>
+ </div>
+
+ <div class="notes">
+  <section><h4>What each tab does</h4><ul>
+   <li><b>Boosts</b>: boosters list runs (dungeon, level range, spots, guild price, time). Lowbies post requests. Whisper/Invite buttons. Optional one-line /g announce, rate-limited.</li>
+   <li><b>Helpers</b>: members tick what they help with (quests, dungeons, crafting, summons, new players). Requests ping only the matching online helpers.</li>
+   <li><b>Crafters</b>: guild-wide recipe directory, built when each crafter opens their profession window.</li>
+   <li><b>Events</b>: guild runs with tank/heal/dps sign-ups.</li>
+   <li><b>Guild</b>: MOTD, rules, welcome whisper, who runs the addon and which version.</li>
+  </ul></section>
+  <section><h4>Updates and CurseForge</h4><ul>
+   <li>Each client announces its version on the guild addon channel. Anyone on an older one sees the blue banner above.</li>
+   <li>Ship on CurseForge so guildies update with the CurseForge app. Plater, Details and Questie already ship WoW Forever builds there, via a <code>_Forever</code>/<code>_Camelot</code> TOC.</li>
+   <li>The project can be public, or unlisted so only people with the link find it.</li>
+  </ul>
+<pre>## Interface: 16001
+## Title: EUROKREM
+## Notes: Boosts, helpers, crafters and events for &lt;EUROKREM&gt;
+## Author: Daniel Mihaies
+## Version: 0.1.0
+## SavedVariables: EurokremDB
+## X-Curse-Project-ID: (after the project is made)</pre></section>
+  <section><h4>Built like Guild Ledger</h4><ul>
+   <li>Same layout: <code>Constants.lua</code>, <code>Core/</code>, <code>UI/</code>, one entry file, Ace comm libs, busted specs, <code>scripts/check</code> gate.</li>
+   <li>Same flat gold window kit and bottom tabs, so the two addons look like a pair.</li>
+   <li>Guild Ledger has no Forever TOC yet (only Vanilla/TBC/Mists), so it won't load on this client. That needs a <code>GuildLedger_Forever.toc</code>.</li>
+   <li>Slash command <span class="cmd">/ekr</span>, minimap button.</li>
+  </ul></section>
+ </div>
+</div></div>
+
+<script>
+{
+const CLS={Warrior:"#C69B6D",Paladin:"#F48CBA",Hunter:"#AAD372",Rogue:"#FFF468",Priest:"#FFFFFF",Shaman:"#0070DD",Mage:"#3FC7EB",Warlock:"#8788EE",Druid:"#FF7C0A"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nm=(n,c,on=true)=>`<span class="${on?"on-dot":"off-dot"}" style="color:${CLS[c]}">${esc(n)}</span>`;
+const $=id=>document.getElementById(id);
+
+const offers=[
+ ["SM Cathedral","Krembot","Paladin","30-40",[2,5],"15g","21:00"],
+ ["Deadmines","Vladutz","Mage","17-23",[1,4],"free","now"],
+ ["Maraudon","Ionelul","Warrior","42-50",[3,4],"20g","21:30"],
+ ["Scarlet Library","Krembot","Paladin","28-36",[4,4],"10g","full"],
+ ["Razorfen Kraul","Sorinica","Shaman","25-33",[0,3],"free","22:00"],
+ ["Zul'Farrak","Dracul","Warlock","44-52",[1,2],"15g","Sat 18:00"],
+ ["Uldaman","Mihaitza","Hunter","38-45",[2,4],"12g","now"],
+ ["Stratholme UD","Daedrus","Priest","56-60",[0,4],"20g","Sun 20:00"],
+ ["Wailing Caverns","Bianca","Druid","15-21",[1,4],"free","20:45"]];
+const breq=[["Gheorghe","Hunter","SM Armory, lvl 33","10g"],["Lumi","Priest","Deadmines run, lvl 19","free pls"],["Costel","Rogue","Mara princess, lvl 47","18g"],["Andreea","Mage","Any WC, lvl 16","5g"],["Radu","Druid","Uldaman quests, lvl 40","12g"]];
+const roles=["Quests","Dungeons","Crafting","Summons","New players","Gold advice"];
+const helpers=[["Bianca","Druid",60,["Quests","New players"],"Stormwind"],["Daedrus","Priest",60,["Dungeons","Quests"],"Ironforge"],["Dracul","Warlock",58,["Summons","Dungeons"],"Tanaris"],["Mihaitza","Hunter",52,["Quests"],"Feralas"],["Sorinica","Shaman",60,["Crafting","Gold advice"],"Orgrimmar"],["Vladutz","Mage",44,["New players"],"Stranglethorn"]];
+const hreq=[["Radu","Druid","Quests","Need 2 for Mor'Ladim (Duskwood elite)","4 min ago"],["Lumi","Priest","New players","How do I get to Deadmines from Stormwind?","9 min ago"],["Gheorghe","Hunter","Summons","Summon to ZF entrance, have shard","12 min ago"]];
+const crafts=[
+ ["Mooncloth","Tailoring",[["Sorinica","Shaman",true],["Bianca","Druid",false]],"Felcloth x2"],
+ ["Enchant Weapon - Crusader","Enchanting",[["Daedrus","Priest",true]],"Large Brilliant Shard x4, Righteous Orb x2"],
+ ["Major Healing Potion","Alchemy",[["Bianca","Druid",false],["Mihaitza","Hunter",true]],"Golden Sansam x2, Mountain Silversage"],
+ ["Thorium Grenade","Engineering",[["Ionelul","Warrior",true]],"Thorium Widget, Thorium Bar x3"],
+ ["Robe of the Void","Tailoring",[["Sorinica","Shaman",true]],"Bolt of Runecloth x12, Demonic Rune x2"],
+ ["Enchant Chest - Major Health","Enchanting",[["Daedrus","Priest",true],["Krembot","Paladin",true]],"Illusion Dust x6"],
+ ["Flask of the Titans","Alchemy",[["Mihaitza","Hunter",true]],"Gromsblood x30, Stonescale Oil x10, Black Lotus"],
+ ["Dense Sharpening Stone","Blacksmithing",[["Ionelul","Warrior",true],["Dracul","Warlock",false]],"Dense Stone"]];
+const events=[["Thu 20:30","Zul'Gurub","Daedrus",[2,3,9],20],["Fri 21:00","Molten Core","Krembot",[3,6,19],40],["Sat 18:00","Lowbie boost night","Bianca",[1,2,6],10],["Sun 20:00","Strat UD + Scholo","Dracul",[1,1,3],5]];
+const roster=[["Krembot",60,"Paladin","Guild Master","0.2.0",1],["Daedrus",60,"Priest","Officer","0.2.0",1],["Dracul",58,"Warlock","Officer","0.2.0",1],["Bianca",60,"Druid","Veteran","0.2.0",1],["Sorinica",60,"Shaman","Veteran","0.1.3",1],["Ionelul",50,"Warrior","Member","0.1.3",1],["Mihaitza",52,"Hunter","Member","0.2.0",1],["Vladutz",44,"Mage","Member","0.1.3",1],["Costel",47,"Rogue","Member","0.1.0",1],["Gheorghe",33,"Hunter","Initiate","",1],["Radu",40,"Druid","Member","0.1.3",1],["Lumi",19,"Priest","Initiate","0.1.3",1],["Andreea",16,"Mage","Initiate","",0],["Florin",60,"Rogue","Veteran","0.1.3",0]];
+
+/* tabs */
+const tabs=[["boosts","Boosts",offers.length],["helpers","Helpers",hreq.length],["crafters","Crafters"],["events","Events"],["guild","Guild"]];
+$("tabs").innerHTML=tabs.map(([k,l,n],i)=>`<button class="tab${i?"":" on"}" data-t="${k}">${l}${n?`<span class="n">${n}</span>`:""}</button>`).join("");
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.p===b.dataset.t))});
+
+/* boosts */
+$("bf").innerHTML+=[...new Set(offers.map(o=>o[0]))].map(d=>`<option>${esc(d)}</option>`).join("");
+const drawB=()=>{const q=$("bq").value.toLowerCase(),f=$("bf").value;
+ const rows=offers.filter(o=>(!f||o[0]===f)&&(!q||(o[0]+o[1]).toLowerCase().includes(q)));
+ $("bc").textContent=rows.length+" listed";
+ $("boffers").innerHTML=rows.map(([d,b,c,l,[t,n],p,w])=>{const left=n-t;return`<tr><td>${esc(d)}</td><td>${nm(b,c)}</td><td class="hide-s dim">${l}</td><td><span class="slots">${Array.from({length:n},(_,i)=>`<i class="slot${i<t?" f":""}"></i>`).join("")}</span></td><td class="price">${p==="free"?'<span class="tag g">free</span>':esc(p)}</td><td class="hide-s">${w==="full"?'<span class="tag r">full</span>':w==="now"?'<span class="tag g">now</span>':esc(w)}</td><td>${left?'<button class="btn sm">Ask inv</button>':""}</td></tr>`}).join("")||`<tr><td colspan="7" class="dim">No runs match. Ask for a boost and boosters will see it.</td></tr>`};
+$("bq").oninput=drawB;$("bf").onchange=drawB;drawB();
+$("breq").innerHTML=breq.map(([n,c,w,o])=>`<tr><td>${nm(n,c)}</td><td class="wrapc">${esc(w)}</td><td class="price">${esc(o)}</td><td><button class="btn sm">Take it</button></td></tr>`).join("");
+
+/* helpers */
+const mine=new Set(["Quests","Dungeons"]);
+const drawR=()=>$("myroles").innerHTML=roles.map(r=>`<button class="btn sm${mine.has(r)?" on":""}" data-r="${r}">${r}</button>`).join("");
+drawR();$("myroles").onclick=e=>{const r=e.target.dataset.r;if(!r)return;mine.has(r)?mine.delete(r):mine.add(r);drawR()};
+$("avail").onclick=e=>{const on=e.target.classList.toggle("on");e.target.textContent=on?"Available ✓ (auto-off in 1h)":"I'm available now"};
+$("hc").textContent=helpers.length+" online";
+$("helpers").innerHTML=helpers.map(([n,c,l,r,z])=>`<tr><td>${nm(n,c)}</td><td class="hide-s">${l}</td><td>${r.map(x=>`<span class="tag y">${x}</span>`).join("")}</td><td class="hide-s dim">${esc(z)}</td><td><button class="btn sm">Whisper</button></td></tr>`).join("");
+$("hreq").innerHTML=hreq.map(([n,c,k,t,a])=>`<div style="padding:8px 10px;border-bottom:1px solid #2a2319"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${nm(n,c)}<span class="tag b">${k}</span><span class="dim" style="font-size:13px">${a}</span><span class="grow"></span><button class="btn sm">I'll help</button></div><div style="margin-top:3px">${esc(t)}</div></div>`).join("");
+
+/* crafters */
+$("cf").innerHTML+=[...new Set(crafts.map(c=>c[1]))].sort().map(p=>`<option>${p}</option>`).join("");
+const drawC=()=>{const q=$("cq").value.toLowerCase(),f=$("cf").value;
+ const rows=crafts.filter(c=>(!f||c[1]===f)&&(!q||c[0].toLowerCase().includes(q)));
+ $("cc").textContent=rows.length+" of "+crafts.length+" recipes";
+ $("crafts").innerHTML=rows.map(([r,p,cs,m])=>`<tr><td style="color:#1eff00">[${esc(r)}]</td><td class="dim">${p}</td><td>${cs.map(([n,c,o])=>nm(n,c,o)).join(", ")}</td><td class="hide-s dim wrapc">${esc(m)}</td><td><button class="btn sm">Whisper</button></td></tr>`).join("")||`<tr><td colspan="5" class="dim">Nobody in the guild has that recipe yet.</td></tr>`};
+$("cq").oninput=drawC;$("cf").onchange=drawC;drawC();
+
+/* events */
+const drawE=i=>{const [w,e,l,[t,h,d],cap]=events[i];
+ $("evt").innerHTML=`${esc(e)} <span>${esc(w)} · lead ${esc(l)}</span>`;
+ const need={20:[2,4,14],40:[4,8,28],10:[1,2,7],5:[1,1,3]}[cap];
+ $("evd").innerHTML=[["Tanks",t,need[0]],["Healers",h,need[1]],["DPS",d,need[2]]].map(([k,v,n])=>`<div class="meter"><span>${k}</span><i><b style="width:${Math.min(100,v/n*100)}%"></b></i><span>${v}/${n}</span></div>`).join("")
+ +`<div class="bar" style="padding:10px"><button class="btn pri">Sign up</button><select><option>As tank</option><option>As healer</option><option selected>As DPS</option></select><button class="btn">Tentative</button></div><div class="note">Signed: ${nm("Daedrus","Priest")}, ${nm("Bianca","Druid")}, ${nm("Ionelul","Warrior")}, ${nm("Dracul","Warlock")} and ${t+h+d-4} more.</div>`};
+$("events").innerHTML=events.map(([w,e,l,[t,h,d],cap],i)=>`<tr data-i="${i}" style="cursor:pointer"><td>${w}</td><td>${esc(e)}</td><td>${esc(l)}</td><td>${t+h+d}/${cap}</td><td><button class="btn sm">Open</button></td></tr>`).join("");
+$("events").onclick=e=>{const r=e.target.closest("tr");if(r)drawE(+r.dataset.i)};drawE(0);
+
+/* guild */
+$("roster").innerHTML=roster.map(([n,l,c,r,v,o])=>`<tr><td>${nm(n,c,o)}</td><td>${l}</td><td class="hide-s dim">${r}</td><td>${!v?'<span class="tag r">none</span>':v==="0.2.0"?`<span class="tag g">${v}</span>`:`<span class="tag y">${v}</span>`}</td><td class="hide-s dim">${o?"online":"3 days"}</td></tr>`).join("");
+const vc={};roster.forEach(r=>{const k=r[4]||"none";vc[k]=(vc[k]||0)+1});
+$("vc").textContent=roster.filter(r=>r[4]).length+" of "+roster.length+" run it";
+$("vers").innerHTML=Object.entries(vc).sort().reverse().map(([k,n])=>`<div class="meter"><span>${k}</span><i><b style="width:${n/roster.length*100}%"></b></i><span>${n}</span></div>`).join("");
+}
+</script>

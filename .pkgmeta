@@ -1,0 +1,19 @@
+# BigWigs packager (what CurseForge's automatic packaging and the GitHub release action read).
+# The addon lives in the Eurokrem/ subfolder; only that folder goes into the zip.
+package-as: Eurokrem
+
+move-folders:
+  Eurokrem/Eurokrem: Eurokrem
+
+ignore:
+  - spec
+  - scripts
+  - docs
+  - branding
+  - .busted
+  - .luacheckrc
+  - README.md
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

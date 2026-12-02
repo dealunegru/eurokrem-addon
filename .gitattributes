@@ -1,0 +1,6 @@
+scripts/check text eol=lf
+*.lua text eol=lf
+*.xml text eol=lf
+*.toc text eol=lf
+scripts/package.sh text eol=lf
+scripts/install.sh text eol=lf

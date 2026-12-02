@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# EUROKREM gate. Steps: lint, test, toc. No arguments runs all three in order.
+#   bash scripts/check            all steps
+#   bash scripts/check lint test  just those, in the order given
+# Tools come from $LUA_BIN (default E:/tools/lua51/bin).
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+LUA_BIN="${LUA_BIN:-E:/tools/lua51/bin}"
+
+# Protected guild actions must never appear in addon code (comments included).
+PROTECTED='GuildPromote|GuildDemote|GuildUninvite|GuildInvite|C_GuildInfo\.(Promote|Demote|Uninvite)'
+
+step_lint() {
+  local rc=0
+  "$LUA_BIN/luacheck.bat" Eurokrem spec scripts || rc=1
+  local hits
+  hits=$(grep -rnE --include='*.lua' --include='*.xml' --include='*.toc' \
+    --exclude-dir=Libs "$PROTECTED" Eurokrem || true)
+  if [ -n "$hits" ]; then
+    echo "protected guild action named in addon code:"
+    echo "$hits"
+    rc=1
+  fi
+  return "$rc"
+}
+
+step_test() {
+  "$LUA_BIN/busted.bat" || return 1
+}
+
+step_toc() {
+  "$LUA_BIN/lua.exe" scripts/toccheck.lua || return 1
+}
+
+steps=("$@")
+if [ ${#steps[@]} -eq 0 ]; then
+  steps=(lint test toc)
+fi
+
+failed=0
+for s in "${steps[@]}"; do
+  case "$s" in
+    lint | test | toc) ;;
+    *) echo "unknown step: $s (use lint, test, toc)" >&2; exit 2 ;;
+  esac
+  if "step_$s"; then
+    echo "PASS $s"
+  else
+    echo "FAIL $s"
+    failed=1
+  fi
+done
+exit "$failed"

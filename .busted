@@ -1,0 +1,8 @@
+return {
+  _all = {
+    ROOT = { "spec" },
+    pattern = "_spec",
+    lpath = "./spec/?.lua;./spec/?/init.lua",
+    verbose = false,
+  },
+}
