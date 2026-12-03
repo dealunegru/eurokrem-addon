@@ -15,6 +15,38 @@ function Boosts.Dungeon(name)
   return nil
 end
 
+--- Dropdown items for picking a dungeon: the ones that suit a booster of `level` first (their range
+--- tops out at or above level - 2 and starts at or below level + 1), then the rest, "Other" last.
+--- Each item is { value, text, sub } or a group heading { header = true, text }.
+function Boosts.DungeonChoices(level)
+  level = tonumber(level) or 60
+  local fit, rest, other = {}, {}, nil
+  for _, d in ipairs(C.DUNGEONS) do
+    local item = { value = d[1], text = d[1], sub = format("%d-%d", d[2], d[3]) }
+    if d[1] == "Other" then
+      other = item
+      item.sub = "anything else"
+    elseif d[3] >= level - 2 and d[2] <= level + 1 then
+      fit[#fit + 1] = item
+    else
+      rest[#rest + 1] = item
+    end
+  end
+  local out = {}
+  if #fit > 0 then
+    out[#out + 1] = { header = true, text = format("Fits level %d", level) }
+    for _, i in ipairs(fit) do
+      out[#out + 1] = i
+    end
+    out[#out + 1] = { header = true, text = "Other dungeons" }
+  end
+  for _, i in ipairs(rest) do
+    out[#out + 1] = i
+  end
+  out[#out + 1] = other
+  return out
+end
+
 local function int(v)
   v = tonumber(v)
   return v and math.floor(v) or nil

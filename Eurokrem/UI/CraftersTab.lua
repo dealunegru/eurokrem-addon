@@ -15,11 +15,10 @@ local function build(content, T)
     UI.Refresh()
   end })
   T.search:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -2)
-  T.prof = UI.Cycle(content, 170, 20, { "" }, function(v)
-    return v == "" and "All professions" or v
-  end, function()
+  T.prof = UI.Dropdown(content, 170, 20, function()
     UI.Refresh()
   end)
+  UI.DropdownItems(T.prof, { { value = "", text = "All professions" } })
   T.prof:SetPoint("TOPLEFT", content, "TOPLEFT", 248, -2)
   T.count = UI.Text(content, { x = 426, y = -5, w = 200, h = 14, color = COLOR.dim })
 
@@ -38,6 +37,28 @@ local function build(content, T)
         end
       end)
       row.w:SetPoint("TOPRIGHT", row, "TOPRIGHT", -2, -2)
+      -- the row shows four crafters at most; hovering lists them all with their skill
+      row:SetScript("OnEnter", function(self)
+        local item = self.item
+        if not (item and GameTooltip) then
+          return
+        end
+        local cur = UI.Cur()
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(item.recipe, COLOR.item[1], COLOR.item[2], COLOR.item[3])
+        GameTooltip:AddLine(item.prof, 0.8, 0.8, 0.8)
+        for _, c in ipairs(item.crafters) do
+          local online = cur.isOnline(c.name)
+          GameTooltip:AddDoubleLine(c.name, (online and "online, " or "") .. "skill " .. tostring(c.rank or "?"),
+            1, 1, 1, online and 0.4 or 0.6, online and 0.9 or 0.6, online and 0.4 or 0.6)
+        end
+        GameTooltip:Show()
+      end)
+      row:SetScript("OnLeave", function()
+        if GameTooltip then
+          GameTooltip:Hide()
+        end
+      end)
     end,
     set = function(row, r)
       local cur = UI.Cur()
@@ -83,14 +104,12 @@ local function build(content, T)
 end
 
 local function refresh(ctx, T)
-  UI.CycleValues(T.prof, (function()
-    local v = { "" }
-    for _, p in ipairs(ns.Crafters.Professions(ctx.gdb, ctx.now)) do
-      v[#v + 1] = p
-    end
-    return v
-  end)())
-  local rows, total = ns.Crafters.Search(ctx.gdb, ctx.now, T.search:GetText(), UI.CycleGet(T.prof), 300)
+  local profs = { { value = "", text = "All professions" } }
+  for _, p in ipairs(ns.Crafters.Professions(ctx.gdb, ctx.now)) do
+    profs[#profs + 1] = { value = p, text = p }
+  end
+  UI.DropdownItems(T.prof, profs)
+  local rows, total = ns.Crafters.Search(ctx.gdb, ctx.now, T.search:GetText(), UI.DropdownGet(T.prof), 300)
   T.list:SetData(rows)
   T.count:SetText(total > #rows and format("%d recipes (first %d shown)", total, #rows) or format("%d recipes", total))
   T.art:SetShown(#rows == 0)

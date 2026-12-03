@@ -80,3 +80,11 @@ function Events.Needs(size)
   local n = C.EVENT_NEEDS[size] or C.EVENT_NEEDS[5]
   return { Tank = n[1], Healer = n[2], DPS = n[3] }
 end
+
+--- The role to suggest: the last one this player picked, else what their class usually plays.
+function Events.DefaultRole(mine, classFile)
+  if mine and tContains(C.EVENT_ROLES, mine.lastRole) then
+    return mine.lastRole
+  end
+  return C.CLASS_ROLE[classFile or ""] or "DPS"
+end

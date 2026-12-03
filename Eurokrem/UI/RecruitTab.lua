@@ -79,6 +79,21 @@ function UI.WhisperProspect(name)
   return UI.Result(true, "Whispered " .. name .. ". If they say yes, copy the /ginvite line below.")
 end
 
+--- Take a player off the list, with Undo for a few seconds (the list is local, so Undo just puts
+--- the entry back).
+function UI.DropProspect(name)
+  local mine = UI.Ctx().gdb.mine
+  local rec = mine.prospects and mine.prospects[name]
+  if not rec or not ns.Recruit.Remove(mine, name) then
+    return UI.Result(false, name .. " is not on your list")
+  end
+  UI.ShowUndo(name .. " dropped", function()
+    mine.prospects[name] = rec
+    UI.Result(true, name .. " is back on your list")
+  end)
+  return UI.Result(true, name .. " removed from your list")
+end
+
 function UI.SaveWhisper(text)
   local ctx = UI.Ctx()
   text = U.Clean(text, 255)
@@ -148,13 +163,15 @@ local function build(content, T)
 
   local right = UI.Panel(content, RIGHT_W, H, LEFT_W + 12, 0)
   T.head = UI.Heading(right, "Players you met", 10, -6, RIGHT_W - 20)
-  local add = UI.Button(right, "Add my target", 110, 20, function()
+  local function addTarget()
     if UI.AddTarget(T.note:GetText()) then
       UI.SetInput(T.note, "")
     end
-  end)
+  end
+  local add = UI.Button(right, "Add my target", 110, 20, addTarget)
+  add.ekTip = "Target a player you liked first. Enter in the note box does the same."
   add:SetPoint("TOPLEFT", right, "TOPLEFT", 10, -28)
-  T.note = UI.Input(right, RIGHT_W - 140, 20, { max = 60, placeholder = "note, e.g. great tank in WC" })
+  T.note = UI.Input(right, RIGHT_W - 140, 20, { max = 60, placeholder = "note, e.g. great tank in WC", onEnter = addTarget })
   T.note:SetPoint("TOPLEFT", right, "TOPLEFT", 126, -28)
   UI.Columns(right, -56, { { 12, "Name" }, { 112, "Lvl" }, { 142, "Status" }, { 212, "Note" } })
   T.list = UI.List(right, {
@@ -174,24 +191,45 @@ local function build(content, T)
         end
       end)
       row.status:SetPoint("TOPLEFT", row, "TOPLEFT", 134, -3)
-      row.note = UI.Text(row, { x = 204, y = -5, w = 80, h = 14, color = COLOR.dim })
+      row.status.ekTip = "Click to move on: new > whispered > invited > joined > declined"
+      row.note = UI.Text(row, { x = 204, y = -5, w = 76, h = 14, color = COLOR.dim })
       row.w = UI.Button(row, "Whisper", 56, 18, function(self)
         local item = self:GetParent().item
         if item then
           UI.WhisperProspect(item.name)
         end
       end)
-      row.w:SetPoint("TOPRIGHT", row, "TOPRIGHT", -26, -3)
-      row.x = UI.Button(row, "x", 20, 18, function(self)
+      row.w:SetPoint("TOPRIGHT", row, "TOPRIGHT", -48, -3)
+      row.x = UI.Button(row, "Drop", 44, 18, function(self)
         local item = self:GetParent().item
         if item then
-          ns.Recruit.Remove(UI.Cur().gdb.mine, item.name)
-          UI.Result(true, item.name .. " removed from your list")
+          UI.Confirm(self, item.name, function()
+            UI.DropProspect(item.name)
+          end)
         end
       end)
+      row.x.ekTip = "Take this player off your list (asks first, then you can undo)"
       row.x:SetPoint("TOPRIGHT", row, "TOPRIGHT", -2, -3)
+      row:SetScript("OnEnter", function(self)
+        local p = self.item
+        if p and GameTooltip then
+          GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+          GameTooltip:SetText(p.name, 1, 0.82, 0.3)
+          GameTooltip:AddLine(format("Level %s, %s, added %s", tostring(p.level or "?"), p.status, date("%d %b", p.t)), 0.8, 0.8, 0.8)
+          if p.note and p.note ~= "" then
+            GameTooltip:AddLine(p.note, 1, 1, 1, true)
+          end
+          GameTooltip:Show()
+        end
+      end)
+      row:SetScript("OnLeave", function()
+        if GameTooltip then
+          GameTooltip:Hide()
+        end
+      end)
     end,
     set = function(row, p)
+      UI.KeepArmed(row.x, p.name)
       row.name:SetText(UI.NameText(p.name, p))
       row.level:SetText(p.level and p.level > 0 and tostring(p.level) or "")
       UI.SetLabel(row.status, p.status)

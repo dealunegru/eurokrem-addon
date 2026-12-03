@@ -98,8 +98,12 @@ function App.Commit(rec)
   return true
 end
 
+App.pending = {} -- id -> { old record, timer }: removals not yet shared, so Undo stays local
+
 --- Delete a record (ours, or anyone's for an officer) and share the deletion. Returns ok, err.
-function App.Remove(rec)
+--- With `delay` (seconds) the deletion stays on this client that long before it is shared, and
+--- App.Undo(id) can still put the record back without anyone else noticing.
+function App.Remove(rec, delay)
   local gdb = App.Gdb()
   if not gdb then
     return false, "Not in a guild"
@@ -108,11 +112,39 @@ function App.Remove(rec)
   if rec.by ~= me and not Roster.IsOfficer(me) then
     return false, "Only the owner or an officer can remove that"
   end
+  local old = gdb.records[rec.id]
   local tomb = Store.Delete(gdb, rec.id, U.Now(), me)
   if not tomb then
     return false, "Already gone"
   end
-  Comm.Put({ tomb })
+  if delay and delay > 0 then
+    local id = rec.id
+    App.pending[id] = {
+      old = old,
+      timer = U.After(delay, function()
+        App.pending[id] = nil
+        Comm.Put({ tomb })
+      end),
+    }
+  else
+    Comm.Put({ tomb })
+  end
+  return true
+end
+
+--- Put back a record removed less than its delay ago. Returns true when it was still pending.
+function App.Undo(id)
+  local p = App.pending[id]
+  if not p then
+    return false
+  end
+  U.Cancel(p.timer)
+  App.pending[id] = nil
+  local gdb = App.Gdb()
+  if gdb then
+    gdb.records[id] = p.old
+  end
+  App.MarkDirty()
   return true
 end
 
@@ -430,3 +462,9 @@ end
 _G.SLASH_EUROKREM1 = "/ekr"
 _G.SLASH_EUROKREM2 = "/eurokrem"
 SlashCmdList["EUROKREM"] = App.Slash
+
+-- Key binding (Bindings.xml): Options > Key Bindings > AddOns > EUROKREM
+_G.BINDING_NAME_EUROKREM_TOGGLE = "Open or close the EUROKREM window"
+function _G.EurokremToggle()
+  UI.Toggle()
+end

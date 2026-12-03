@@ -33,6 +33,18 @@ ns.C = {
   -- Chat channels the ad can go to: number as /chatlist shows it in a capital city, and a label.
   AD_CHANNELS = { { 2, "Trade (2)" }, { 4, "LookingForGroup (4)" }, { 1, "General (1)" } },
 
+  -- Comfort (0.5.0): text size, window scale, safe removing
+  TEXT_SIZES = { Normal = 11, Large = 13, Huge = 15 }, -- point sizes of the window's body text
+  TEXT_SIZE_ORDER = { "Normal", "Large", "Huge" },
+  DEFAULT_TEXT_SIZE = "Large",
+  SCALE_MIN = 0.8,
+  SCALE_MAX = 1.4,
+  CONFIRM_SECONDS = 3, -- a Remove button stays on "Sure?" this long
+  UNDO_SECONDS = 10, -- a removal is shared with the guild only after this, so Undo is local
+  FLASH_SECONDS = 4, -- the error bubble next to a button
+  -- Event role suggested by class (the player can pick another; the last pick is remembered)
+  CLASS_ROLE = { WARRIOR = "Tank", PALADIN = "Healer", PRIEST = "Healer", SHAMAN = "Healer", DRUID = "Healer" },
+
   -- How long each kind of record lives (seconds after it is made, or after its start time).
   TTL = {
     offer = 3 * 3600, -- after the run's start

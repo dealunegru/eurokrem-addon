@@ -124,7 +124,7 @@ local function build(content, T)
         end
         local cur = UI.Cur()
         if item.by == cur.me or cur.officer then
-          UI.RemoveRecord(item, "Help request")
+          UI.ConfirmRemove(self, item, "Help request")
         else
           ns.App.Whisper(item.by, "I can help: " .. item.text)
         end
@@ -146,6 +146,7 @@ local function build(content, T)
     end,
     set = function(row, h)
       local cur = UI.Cur()
+      UI.KeepArmed(row.act, h.id)
       row.name:SetText(UI.NameText(h.by, cur.member(h.by)))
       row.topic:SetText(h.topic)
       row.text:SetText(h.text)

@@ -1,0 +1,244 @@
+<title>EUROKREM ergonomics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design review for the addon's maintainer
+   IDEA before/after pairs drawn as the in-game window parts themselves, Horde palette of 0.4.0
+   PICTURE each finding is a pair of small in-game panels, the "after" one clickable
+   COLOUR fixed game palette: near-black leather ground, parchment ink, blood red edges, gold accents
+   TYPE Cinzel for the title, Alegreya Sans for the rest
+   LAYOUT title + verdict + ranked list on top; then one band per finding, before | after side by side; phone stacks */
+:root{color-scheme:dark;--bg:#100b09;--leather:#1a1310;--panel:#211814;--row:#2a1f19;--edge:#94201a;--edge2:#4a2e22;--gold:#ffd04d;--ink:#eadfc8;--dim:#b2a386;--red:#e65a4d;--green:#62d462;--amber:#ffd673}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(45deg,#120c0a 0 22px,#150e0b 22px 44px)}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font:700 clamp(28px,4.4vw,44px)/1.05 Cinzel,serif;color:var(--gold);margin:0 0 10px;letter-spacing:-.01em}
+.verdict{font-size:19px;max-width:62ch;margin:0 0 22px}
+.verdict b{color:var(--gold)}
+.rank{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.rank li{background:var(--panel);border:1px solid var(--edge2);border-left:3px solid var(--edge);padding:10px 12px}
+.rank li b{display:block;color:var(--gold);font-size:16px}
+.rank li span{color:var(--dim);font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:0 7px;border:1px solid var(--edge2);margin-right:4px;color:var(--ink)}
+.tag.hi{border-color:var(--edge);color:#ffb0a8}
+.tag.lo{color:var(--dim)}
+section.f{margin-top:30px}
+section.f h2{font:700 22px/1.2 "Alegreya Sans",sans-serif;color:var(--gold);margin:0 0 4px}
+section.f p.why{margin:0 0 12px;color:var(--dim);max-width:75ch}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.side{background:var(--leather);border:1px solid var(--edge2);padding:12px;position:relative}
+.side.after{border-color:var(--edge);box-shadow:0 0 0 1px #000 inset}
+.label{position:absolute;top:-11px;left:10px;font-size:13px;font-weight:700;padding:0 8px;background:var(--bg);border:1px solid var(--edge2);color:var(--dim)}
+.after .label{border-color:var(--edge);color:var(--gold)}
+.g{background:var(--panel);border:1px solid var(--edge2);padding:10px}
+.row{display:flex;align-items:center;gap:8px;padding:5px 6px;background:var(--row);border-bottom:1px solid #120c0a;font-size:14px;flex-wrap:wrap}
+.row:nth-child(even){background:#241a15}
+.grow{flex:1}
+.btn{font:500 14px "Alegreya Sans",sans-serif;background:#33201a;color:var(--ink);border:1px solid var(--edge2);padding:3px 10px;cursor:pointer;white-space:nowrap;min-height:28px}
+.btn:hover{color:#fff;background:#442a20}
+.btn.on{background:#6e1712;color:var(--gold);border-color:var(--edge)}
+.btn.warn{background:#8a1f17;color:#fff;border-color:#ff7a6e}
+.small{font-size:11px}
+.dim{color:var(--dim)}
+.gold{color:var(--gold)}
+.note{font-size:13.5px;color:var(--dim);margin-top:8px}
+.fld{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.fake-in{background:#0d0907;border:1px solid #5a3a2a;padding:4px 8px;font-size:14px;min-height:28px}
+.dd{background:#0d0907;border:1px solid var(--edge);max-height:190px;overflow:auto;font-size:14px}
+.dd div{padding:4px 8px;display:flex;justify-content:space-between;cursor:pointer}
+.dd div:hover,.dd .sel{background:#4a1712}
+.dd .grp{color:var(--gold);font-size:12.5px;cursor:default;background:#1a100c}
+.dd .grp:hover{background:#1a100c}
+.dd .no{color:#7d6f5c}
+.clicks{font-size:13px;color:#ffb0a8}
+.toast{background:#1f2a18;border:1px solid #4f7a3a;color:#cfe8bf;padding:6px 10px;font-size:14px;display:flex;gap:10px;align-items:center;margin-top:8px}
+.size-demo{padding:8px;background:var(--row)}
+.seg{display:inline-flex;border:1px solid var(--edge2)}
+.seg .btn{border:none;border-right:1px solid var(--edge2)}
+.seg .btn:last-child{border-right:none}
+.role{display:inline-flex;align-items:center;gap:6px}
+.ico{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:#111}
+.ico.t{background:#6aa3ff}.ico.h{background:#62d462}.ico.d{background:#ff7a6e}
+.badge{background:#b8261c;color:#fff;font-size:12px;padding:0 6px;border-radius:8px;margin-left:4px}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(255,208,77,.45)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+kbd{font:12px Consolas,monospace;border:1px solid #6b5a45;border-bottom-width:2px;padding:0 5px;background:#0d0907;color:var(--ink)}
+.foot{color:var(--dim);font-size:14px;margin-top:30px}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="band"><div class="wrap">
+ <h1>EUROKREM: ergonomic pass</h1>
+ <p class="verdict">Eight fixes, ranked. The two that matter most for this guild: <b>the text is WoW's smallest font</b>, hard on 40-something eyes, and <b>picking a dungeon takes up to 22 clicks</b>. Every "after" panel below can be clicked.</p>
+ <ol class="rank" id="rank"></ol>
+
+ <section class="f">
+  <h2>1. Readable text, a window you can size, and a remembered position</h2>
+  <p class="why">Nearly all text uses GameFontHighlightSmall (about 10 px). The window can't be scaled and returns to the centre every time it opens.</p>
+  <div class="pair">
+   <div class="side"><span class="label">Now</span>
+    <div class="g"><div class="row small"><span>SM Cathedral</span><span class="dim">Krembot</span><span class="dim">35-45</span><span class="grow"></span><span>2/4</span><span class="gold">15g</span><span>21:00</span></div>
+    <div class="row small"><span>Maraudon</span><span class="dim">Bianca</span><span class="dim">46-55</span><span class="grow"></span><span>1/4</span><span class="gold">free</span><span>now</span></div></div>
+    <p class="note">Fixed 900x640 window, always centred, 10 px text.</p>
+   </div>
+   <div class="side after"><span class="label">After</span>
+    <div class="g"><div class="size-demo" id="sizeDemo"><div class="row"><span>SM Cathedral</span><span class="dim">Krembot</span><span class="dim">35-45</span><span class="grow"></span><span>2/4</span><span class="gold">15g</span><span>21:00</span></div>
+    <div class="row"><span>Maraudon</span><span class="dim">Bianca</span><span class="dim">46-55</span><span class="grow"></span><span>1/4</span><span class="gold">free</span><span>now</span></div></div></div>
+    <div class="fld" style="margin-top:10px"><span>Text size</span><span class="seg" id="sizeSeg"><button class="btn" data-s="12">Normal</button><button class="btn on" data-s="14">Large</button><button class="btn" data-s="16">Huge</button></span></div>
+    <div class="fld"><span>Window</span><span class="dim">drag the corner to resize (80-140%) · position is remembered</span></div>
+    <p class="note">Settings live in the Guild tab under "My settings". Large is the new default.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="f">
+  <h2>2. Pick a dungeon from a list, suggested by level</h2>
+  <p class="why">Today the dungeon is a cycle button: each click steps to the next of 23 dungeons. Getting to Stratholme from the start takes 21 clicks; going back means right-clicking, which nobody knows about.</p>
+  <div class="pair">
+   <div class="side"><span class="label">Now</span>
+    <div class="fld"><span>Dungeon</span><span><button class="btn" id="cyc">Ragefire Chasm &gt;</button></span></div>
+    <div class="fld"><span>Start</span><span><button class="btn">Now &gt;</button> <span class="dim small">(now, +15 min ... +3 h only)</span></span></div>
+    <p class="clicks" id="cycCount">Clicks so far: 0. Target: Stratholme.</p>
+   </div>
+   <div class="side after"><span class="label">After</span>
+    <div class="fld"><span>Dungeon</span><div class="dd" id="dd"></div></div>
+    <div class="fld"><span>Start</span><span><span class="seg"><button class="btn on">Today</button><button class="btn">Tomorrow</button><button class="btn">Sat</button></span> <span class="fake-in" style="display:inline-block;width:64px">21:00</span></span></div>
+    <p class="note">The runs that fit your level come first. One click to choose, mouse wheel to scroll, and any day or time.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="f">
+  <h2>3. Ask before deleting, and allow undo</h2>
+  <p class="why">Eight buttons remove things instantly: runs, requests, help, events, recruits. An officer sees "Remove" where everyone else sees "Ask spot", in the same spot on the row.</p>
+  <div class="pair">
+   <div class="side"><span class="label">Now</span>
+    <div class="g"><div class="row"><span>Maraudon</span><span class="dim">Bianca</span><span class="grow"></span><span>4/4 full</span><button class="btn">Remove</button></div></div>
+    <p class="note">One click and Bianca's run is gone for the whole guild.</p>
+   </div>
+   <div class="side after"><span class="label">After</span>
+    <div class="g"><div class="row"><span>Maraudon</span><span class="dim">Bianca</span><span class="grow"></span><span>4/4 full</span><button class="btn" id="rm">Remove</button></div></div>
+    <div id="toastBox"></div>
+    <p class="note">The first click turns the button red ("Sure?") for 3 seconds. After removing, "Undo" stays up for 10 seconds.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="f">
+  <h2>4. Someone asked for a spot? Show it</h2>
+  <p class="why">Asks on your runs live in the third "My runs" view of the Boosts panel. The tab gets a number, but the panel stays on "Offer a run".</p>
+  <div class="pair">
+   <div class="side"><span class="label">Now</span>
+    <div><button class="btn on">Offer a run</button> <button class="btn">Ask for boost</button> <button class="btn">My runs</button></div>
+    <p class="note">Two people asked. Nothing on this panel says so.</p>
+   </div>
+   <div class="side after"><span class="label">After</span>
+    <div><button class="btn">Offer a run</button> <button class="btn">Ask for boost</button> <button class="btn on pulse">My runs <span class="badge">2</span></button></div>
+    <div class="g" style="margin-top:8px"><div class="row"><span style="color:#62d462">Lumi</span><span class="dim">19 Priest</span><span class="grow"></span><button class="btn">Invite</button><button class="btn">Whisper</button></div>
+    <div class="row"><span style="color:#aad372">Gheorghe</span><span class="dim">33 Hunter</span><span class="grow"></span><button class="btn">Invite</button><button class="btn">Whisper</button></div></div>
+    <p class="note">The button counts the asks and glows. Opening the tab goes straight to My runs when someone is waiting.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="f">
+  <h2>5. Sign up in one click, with your usual role</h2>
+  <p class="why">The role is a cycle button that starts on DPS for everyone, every time, and Sign up is a second click.</p>
+  <div class="pair">
+   <div class="side"><span class="label">Now</span>
+    <div><button class="btn">DPS &gt;</button> <button class="btn">Sign up</button> <button class="btn">Tentative</button> <button class="btn">Withdraw</button></div>
+    <p class="note">A priest clicks twice to get to Healer, then Sign up.</p>
+   </div>
+   <div class="side after"><span class="label">After</span>
+    <div id="roles"></div>
+    <p class="note" id="roleNote">One click signs you up as that role. Your class picks the first suggestion (priest: Healer), and your last choice is remembered.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="f">
+  <h2>6. Keyboard: Tab to the next field, Enter to post</h2>
+  <p class="why">Only the help box in Helpers reacts to Enter, and Tab does nothing anywhere.</p>
+  <div class="pair">
+   <div class="side"><span class="label">Now</span>
+    <div class="fld"><span>Levels</span><span class="fake-in">35</span></div><div class="fld"><span>Price</span><span class="fake-in">15</span></div>
+    <p class="note">Click every field, then reach for the Post button.</p>
+   </div>
+   <div class="side after"><span class="label">After</span>
+    <div class="fld"><span>Levels</span><span class="fake-in">35</span></div><div class="fld"><span>Price</span><span class="fake-in" style="border-color:#ffd04d">15</span></div>
+    <p class="note"><kbd>Tab</kbd> next field, <kbd>Shift</kbd>+<kbd>Tab</kbd> back, <kbd>Enter</kbd> posts the form, <kbd>Esc</kbd> leaves the field. Plus a key binding to open the window (Key Bindings &gt; AddOns &gt; EUROKREM).</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="f">
+  <h2>7 and 8. Smaller things</h2>
+  <div class="pair">
+   <div class="side after"><span class="label">7. Tooltips on cycle buttons</span>
+    <p style="margin:6px 0 0">The cycle buttons that stay (spots, group size, channel) get a tooltip: "Click: next, right-click: back". Cut text, like help requests and crafter lists, shows in full on hover.</p>
+   </div>
+   <div class="side after"><span class="label">8. Status where you look</span>
+    <p style="margin:6px 0 0">Errors ("Guild price cap is 20g") show next to the button you pressed, not only in the small line at the bottom right. The bottom line stays for history.</p>
+   </div>
+  </div>
+ </section>
+
+ <p class="foot">Sample names. Drawn from the addon's code as of 0.4.0. All eight fixes were built in 0.5.0.</p>
+</div></div>
+
+<script>
+{
+const items=[
+ ["Readable text, resizable window","Text size Normal / Large / Huge, resize corner, position remembered","hi","medium"],
+ ["Dungeon list with level suggestions","Replaces 22-click cycling; any day and time for runs and events","hi","medium"],
+ ["Confirm and undo on Remove","8 instant-delete buttons get \"Sure?\" and a 10 s undo","hi","small"],
+ ["Show asks on My runs","Counter and glow; open straight to My runs","mid","small"],
+ ["One-click sign-up by role","Role buttons, class-based default, remembered","mid","small"],
+ ["Keyboard flow","Tab between fields, Enter posts, key binding","mid","small"],
+ ["Tooltips","Explain cycle buttons; full text on hover","lo","small"],
+ ["Errors next to the button","Not only the bottom status line","lo","small"]];
+document.getElementById("rank").innerHTML=items.map(([t,d,imp,eff],i)=>`<li><b>${i+1}. ${t}</b><span>${d}</span><div style="margin-top:6px"><span class="tag ${imp==="hi"?"hi":imp==="lo"?"lo":""}">impact: ${imp==="hi"?"high":imp==="mid"?"medium":"low"}</span><span class="tag lo">work: ${eff}</span></div></li>`).join("");
+
+// 1 text size
+const demo=document.getElementById("sizeDemo");
+document.getElementById("sizeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ document.querySelectorAll("#sizeSeg .btn").forEach(x=>x.classList.toggle("on",x===b));
+ demo.querySelectorAll(".row").forEach(r=>r.style.fontSize=b.dataset.s+"px")});
+demo.querySelectorAll(".row").forEach(r=>r.style.fontSize="14px");
+
+// 2 cycle vs list
+const D=[["Ragefire Chasm",13,18],["Wailing Caverns",17,24],["The Deadmines",17,26],["Shadowfang Keep",22,30],["Blackfathom Deeps",24,32],["Gnomeregan",29,38],["Razorfen Kraul",29,38],["SM Graveyard",26,36],["SM Library",29,39],["SM Armory",32,42],["SM Cathedral",35,45],["Razorfen Downs",37,46],["Uldaman",41,51],["Zul'Farrak",44,54],["Maraudon",46,55],["Sunken Temple",50,56],["Blackrock Depths",52,60],["Lower Blackrock Spire",55,60],["Dire Maul",55,60],["Scholomance",58,60],["Stratholme",58,60],["Upper Blackrock Spire",58,60]];
+let n=0,pos=0;const cyc=document.getElementById("cyc"),cc=document.getElementById("cycCount");
+cyc.addEventListener("click",()=>{pos=(pos+1)%D.length;n++;cyc.textContent=D[pos][0]+" >";
+ cc.textContent=D[pos][0]==="Stratholme"?`Got there in ${n} clicks.`:`Clicks so far: ${n}. Target: Stratholme.`});
+const my=58,fit=D.filter(d=>d[2]>=my-2&&d[1]<=my+1),rest=D.filter(d=>!fit.includes(d));
+const dd=document.getElementById("dd");
+dd.innerHTML=`<div class="grp">Fits level ${my}</div>`+fit.map(d=>`<div data-n="${d[0]}"><span>${d[0]}</span><span class="dim">${d[1]}-${d[2]}</span></div>`).join("")
+ +`<div class="grp">Other dungeons</div>`+rest.map(d=>`<div data-n="${d[0]}" class="no"><span>${d[0]}</span><span>${d[1]}-${d[2]}</span></div>`).join("");
+dd.addEventListener("click",e=>{const r=e.target.closest("[data-n]");if(!r)return;dd.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));r.classList.add("sel")});
+dd.querySelector("[data-n='Stratholme']").classList.add("sel");
+
+// 3 confirm + undo
+const rm=document.getElementById("rm"),tb=document.getElementById("toastBox");let armed=null;
+function reset(){rm.classList.remove("warn");rm.textContent="Remove";armed=null}
+rm.addEventListener("click",()=>{
+ if(!armed){rm.classList.add("warn");rm.textContent="Sure?";armed=setTimeout(reset,3000);return}
+ clearTimeout(armed);reset();rm.closest(".row").style.opacity=".35";
+ tb.innerHTML='<div class="toast">Run removed for everyone.<span class="grow"></span><button class="btn" id="undo">Undo (10)</button></div>';
+ let s=10;const u=document.getElementById("undo");
+ const t=setInterval(()=>{s--;if(s<=0){clearInterval(t);tb.innerHTML=""}else u.textContent=`Undo (${s})`},1000);
+ u.addEventListener("click",()=>{clearInterval(t);tb.innerHTML="";rm.closest(".row").style.opacity="1"})});
+
+// 5 roles
+const roles=[["t","Tank"],["h","Healer"],["d","DPS"]];let mine="h";
+const rb=document.getElementById("roles");
+function drawRoles(){rb.innerHTML=roles.map(([k,l])=>`<button class="btn role ${k===mine?"on":""}" data-k="${k}"><span class="ico ${k}">${l[0]}</span>${l}${k==="h"?' <span class="dim small">(your class)</span>':""}</button>`).join(" ")+' <button class="btn">Tentative</button>'}
+drawRoles();
+rb.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;mine=b.dataset.k;drawRoles();
+ document.getElementById("roleNote").textContent=`Signed up as ${roles.find(r=>r[0]===mine)[1]} for Zul'Gurub. Next time this is your default.`});
+}
+</script>

@@ -118,11 +118,43 @@ local function build(content, T)
   toggle("notifyHelp", "Tell me when someone needs help I offer", -290)
   toggle("showMinimap", "Show the minimap button", -314)
   toggle("welcome", "Send the welcome whisper to new members (officers)", -338)
-  local note = UI.Text(right, { x = 10, y = -366, w = RIGHT_W - 20, h = 60, color = COLOR.dim })
+
+  -- text size and window size (also: drag the grip in the window's bottom-right corner)
+  local ts = UI.Text(right, { x = 10, y = -370, w = 80, h = 14, color = COLOR.dim })
+  ts:SetText("Text size")
+  T.sizes = {}
+  for i, name in ipairs(ns.C.TEXT_SIZE_ORDER) do
+    local b = UI.Button(right, name, 70, 22, function()
+      UI.SetTextSize(name)
+    end)
+    b:SetPoint("TOPLEFT", right, "TOPLEFT", 96 + (i - 1) * 74, -366)
+    T.sizes[name] = b
+  end
+  local ws = UI.Text(right, { x = 10, y = -400, w = 80, h = 14, color = COLOR.dim })
+  ws:SetText("Window")
+  local smaller = UI.Button(right, "-", 26, 22, function()
+    UI.SetWindowScale(UI.frame:GetScale() - 0.05)
+    UI.Refresh()
+  end)
+  smaller.ekTip = "Smaller window"
+  smaller:SetPoint("TOPLEFT", right, "TOPLEFT", 96, -396)
+  T.scaleText = UI.Text(right, { x = 126, y = -400, w = 50, h = 14, justify = "CENTER", color = COLOR.gold })
+  local bigger = UI.Button(right, "+", 26, 22, function()
+    UI.SetWindowScale(UI.frame:GetScale() + 0.05)
+    UI.Refresh()
+  end)
+  bigger.ekTip = "Bigger window (or drag the corner grip)"
+  bigger:SetPoint("TOPLEFT", right, "TOPLEFT", 178, -396)
+  local reset = UI.Button(right, "Reset position", 110, 22, function()
+    UI.ResetPosition()
+  end)
+  reset.ekTip = "Put the window back in the middle of the screen"
+  reset:SetPoint("TOPLEFT", right, "TOPLEFT", 214, -396)
+
+  local note = UI.Text(right, { x = 10, y = -428, w = RIGHT_W - 20, h = 30, color = COLOR.dim })
   note:SetWordWrap(true)
   note:SetJustifyV("TOP")
-  note:SetText("Only one officer sends each welcome: the first one to see the join tells the others. "
-    .. "/ekr help lists the slash commands.")
+  note:SetText("Key binding: Esc > Options > Key Bindings > AddOns > EUROKREM. /ekr help lists the slash commands.")
 end
 
 local function refresh(ctx, T)
@@ -163,6 +195,10 @@ local function refresh(ctx, T)
       UI.SetEnabled(b, ctx.officer, "Officers only")
     end
   end
+  for name, b in pairs(T.sizes) do
+    UI.SetActive(b, s.textSize == name)
+  end
+  T.scaleText:SetText(format("%d%%", math.floor((s.scale or 1) * 100 + 0.5)))
 end
 
 UI.RegisterTab("guild", "Guild", { build = build, refresh = refresh })

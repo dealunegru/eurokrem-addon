@@ -342,6 +342,10 @@ function Stub.setTarget(t)
   S.target = t
 end
 
+function Stub.setShift(down)
+  S.shift = down and true or false
+end
+
 function Stub.setMotd(text)
   S.motd = text
 end
@@ -726,6 +730,13 @@ function Stub.install()
     return Stub.newWidget(kind, name, parent)
   end)
   install("UIParent", Stub.newWidget("Frame", nil, nil))
+  install("CreateFont", function(name)
+    return Stub.newWidget("Font", name, nil)
+  end)
+  install("IsShiftKeyDown", function()
+    return S.shift or false
+  end)
+  install("STANDARD_TEXT_FONT", "Fonts\\FRIZQT__.TTF")
 
   -- player and guild identity
   install("IsInGuild", function()

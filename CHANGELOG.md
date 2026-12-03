@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 (2026-12-03)
+
+Easier to read and use (the ergonomic pass in docs/mockup/ergonomics.html).
+
+- **Text size**: Normal, Large (new default) or Huge, in Guild > My settings. The window can be made bigger or smaller (drag the corner grip, or -/+), and it remembers where you put it.
+- **Dungeon list**: pick the dungeon from a list, with the ones that fit your level on top, instead of clicking through 23. Runs and events can start on any day and time.
+- **Remove asks "Sure?"** first, and Undo stays up for 10 seconds. The guild only hears about a removal once the 10 seconds are up.
+- **My runs (2)** glows when someone asks for a spot, and the Boosts tab opens on it.
+- **Sign up in one click**: Tank, Healer or DPS buttons. Your class's usual role is highlighted, and your last pick is remembered. Tentative is a toggle.
+- **Keyboard**: Tab and Shift+Tab move between boxes, Enter posts the form. There's a key binding to open the window (Key Bindings > AddOns > EUROKREM).
+- **Tooltips** on cycle buttons and dropdowns. Hover a run, a request, a recipe or a recruit to see the full text.
+- **Errors appear next to the button** you pressed, as well as in the status line.
+
 ## 0.4.0 (2026-12-03)
 
 New look.

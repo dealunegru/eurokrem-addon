@@ -35,6 +35,13 @@ function DB.Init(sv)
   if s.welcome == nil then
     s.welcome = false -- officers opt in to sending the welcome whisper
   end
+  if C.TEXT_SIZES[s.textSize] == nil then
+    s.textSize = C.DEFAULT_TEXT_SIZE
+  end
+  if type(s.scale) ~= "number" or s.scale < C.SCALE_MIN or s.scale > C.SCALE_MAX then
+    s.scale = 1
+  end
+  -- s.pos = { point, relativePoint, x, y } once the window has been moved
   ensureTable(sv, "guilds")
   return sv
 end

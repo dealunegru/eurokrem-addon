@@ -40,7 +40,7 @@ read_globals = {
   "GetTradeSkillLine", "GetNumTradeSkills", "GetTradeSkillInfo", "GetCraftDisplaySkillLine", "GetNumCrafts",
   "GetCraftInfo", "C_TradeSkillUI", "C_PartyInfo", "InviteUnit", "ChatFrame_OpenChat", "GetGuildRosterMOTD",
   "ERR_GUILD_JOIN_S", "Minimap", "GameFontNormalLarge", "print", "UnitExists", "UnitIsPlayer", "UnitLevel",
-  "UnitFactionGroup",
+  "UnitFactionGroup", "CreateFont",
 }
 
 -- Globals the addon owns. Top-level assignments in addon files (SLASH_* aliases, named frames)

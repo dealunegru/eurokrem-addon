@@ -29,6 +29,15 @@ Check: "Post + announce in /g" puts one line in guild chat. A second press withi
 8. Version banner: if one player runs a build with a higher `## Version` than the other, the older one sees the blue banner and a chat line.
 9. `/reload` keeps everything that has not expired.
 
+## Comfort checks (0.5.0)
+
+1. Guild > My settings > Text size: Normal, Large and Huge change every text in the window at once, and nothing gets cut off vertically in Huge.
+2. Drag the grip in the bottom-right corner: the whole window grows and shrinks (80% to 140%). Move the window, `/reload`: it opens where you left it. Reset position brings it back to the middle.
+3. Boosts > Offer a run > Dungeon: a list opens, with your level's dungeons on top. The mouse wheel scrolls it, and clicking outside or picking closes it.
+4. Remove on your own run: the button turns red and says "Sure?". Wait 3 seconds and it goes back to Remove. Click twice and the run goes, and Undo appears at the bottom right for 10 seconds. A guildie should still see the run until the 10 seconds are up.
+5. Key Bindings > AddOns > EUROKREM: bind a key, and it opens and closes the window.
+6. In the run form, Tab moves to the next box and Enter posts.
+
 ## Not done in this build
 
 - Reagent lists for recipes (only names are shared, to keep messages small).

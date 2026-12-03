@@ -3,19 +3,18 @@ local UI, C, U = ns.UI, ns.C, ns.U
 local COLOR = UI.COLOR
 
 -- Events tab. Left: upcoming events (click one). Right: the chosen event's sign-ups by role with
--- sign up / tentative / withdraw, or the form for a new event.
+-- one-click role buttons (Tank / Healer / DPS, the usual one highlighted), tentative and withdraw,
+-- or the form for a new event.
 
 local ROW_H = 24
 local LEFT_W, RIGHT_W = 470, 394
-local DAYS = { 0, 1, 2, 3, 4, 5, 6 }
 
-local function dayLabel(d)
-  if d == 0 then
-    return "Today"
-  elseif d == 1 then
-    return "Tomorrow"
+local function playerClass()
+  if UnitClass then
+    local _, classFile = UnitClass("player")
+    return classFile
   end
-  return date("%A", U.Now() + d * C.DAY)
+  return nil
 end
 
 ----------------------------------------------------------------------------------------------
@@ -46,6 +45,7 @@ function UI.SignUp(event, role, tentative)
     return UI.Result(false, err)
   end
   ns.App.Commit(rec)
+  ctx.gdb.mine.lastRole = role -- next time this role is suggested first
   return UI.Result(true, format("Signed up for %s as %s%s", event.title, role, tentative and " (tentative)" or ""))
 end
 
@@ -81,31 +81,36 @@ local function buildDetail(p, T)
     y = y - 54
   end
   T.tentative = UI.Text(p, { x = 10, y = y, w = RIGHT_W - 20, h = 14, color = COLOR.dim })
-  y = y - 26
-  T.role = UI.Cycle(p, 90, 22, C.EVENT_ROLES)
-  UI.CycleSet(T.role, "DPS")
-  T.role:SetPoint("TOPLEFT", p, "TOPLEFT", 10, y)
-  T.signup = UI.Button(p, "Sign up", 80, 22, function()
-    if T.event then
-      UI.SignUp(T.event, UI.CycleGet(T.role), false)
-    end
+  y = y - 22
+  T.signHead = UI.Text(p, { x = 10, y = y, w = RIGHT_W - 20, h = 14, color = COLOR.dim })
+  y = y - 20
+  -- one click signs up as that role; the highlighted one is your current or usual role
+  T.roleButtons = {}
+  for i, role in ipairs(C.EVENT_ROLES) do
+    local b = UI.Button(p, role, 76, 24, function()
+      if T.event then
+        UI.SignUp(T.event, role, UI.state.tentative and true or false)
+      end
+    end)
+    b:SetPoint("TOPLEFT", p, "TOPLEFT", 10 + (i - 1) * 80, y)
+    T.roleButtons[role] = b
+  end
+  T.tent = UI.Button(p, "Tentative", 70, 24, function()
+    UI.state.tentative = not UI.state.tentative
+    UI.Refresh()
   end)
-  T.signup:SetPoint("TOPLEFT", p, "TOPLEFT", 106, y)
-  T.tent = UI.Button(p, "Tentative", 80, 22, function()
-    if T.event then
-      UI.SignUp(T.event, UI.CycleGet(T.role), true)
-    end
-  end)
-  T.tent:SetPoint("TOPLEFT", p, "TOPLEFT", 192, y)
+  T.tent.ekTip = "When this is on, the role buttons sign you up as tentative (maybe)"
+  T.tent:SetPoint("TOPLEFT", p, "TOPLEFT", 252, y)
+  y = y - 30
   T.withdraw = UI.Button(p, "Withdraw", 80, 22, function()
     if T.event then
       UI.Withdraw(T.event)
     end
   end)
-  T.withdraw:SetPoint("TOPLEFT", p, "TOPLEFT", 278, y)
-  T.removeEvent = UI.Button(p, "Cancel event", 100, 20, function()
+  T.withdraw:SetPoint("TOPLEFT", p, "TOPLEFT", 10, y)
+  T.removeEvent = UI.Button(p, "Cancel event", 100, 20, function(self)
     if T.event then
-      UI.RemoveRecord(T.event, "Event")
+      UI.ConfirmRemove(self, T.event, "Event")
     end
   end)
   T.removeEvent:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -8, 8)
@@ -121,11 +126,13 @@ local function buildForm(p, T)
   T.nTitle = UI.Input(p, 250, 20, { max = 60, placeholder = "e.g. Zul'Gurub, lowbie boost night" })
   T.nTitle:SetPoint("TOPLEFT", p, "TOPLEFT", 96, -30)
   row("Day", -56)
-  T.nDay = UI.Cycle(p, 120, 20, DAYS, dayLabel)
+  T.nDay = UI.Dropdown(p, 160, 20)
+  UI.DropdownItems(T.nDay, U.DayChoices(U.Now(), false))
   T.nDay:SetPoint("TOPLEFT", p, "TOPLEFT", 96, -56)
   row("Time", -82)
   T.nTime = UI.Input(p, 60, 20, { max = 5, placeholder = "20:30" })
   T.nTime:SetPoint("TOPLEFT", p, "TOPLEFT", 96, -82)
+  UI.SetInput(T.nTime, U.NextHalfHour(U.Now()))
   local tz = UI.Text(p, { x = 164, y = -86, w = 200, h = 14, color = COLOR.dim })
   tz:SetText("your local time; others see theirs")
   row("Group size", -108)
@@ -135,12 +142,14 @@ local function buildForm(p, T)
   row("Note", -134)
   T.nNote = UI.Input(p, 250, 20, { placeholder = "e.g. bring fire resist, meet at the stone" })
   T.nNote:SetPoint("TOPLEFT", p, "TOPLEFT", 96, -134)
-  local create = UI.Button(p, "Create event", 110, 22, function()
-    if UI.CreateEvent(T.nTitle:GetText(), UI.CycleGet(T.nDay), T.nTime:GetText(), UI.CycleGet(T.nSize), T.nNote:GetText()) then
+  local function submit()
+    if UI.CreateEvent(T.nTitle:GetText(), UI.DropdownGet(T.nDay), T.nTime:GetText(), UI.CycleGet(T.nSize), T.nNote:GetText()) then
       UI.SetInput(T.nTitle, "")
       UI.SetInput(T.nNote, "")
     end
-  end)
+  end
+  local create = UI.Button(p, "Create event", 110, 22, submit)
+  UI.TabChain({ T.nTitle, T.nTime, T.nNote }, submit)
   create:SetPoint("TOPLEFT", p, "TOPLEFT", 10, -170)
   local cancel = UI.Button(p, "Back", 70, 22, function()
     UI.state.eventForm = false
@@ -238,7 +247,19 @@ local function refresh(ctx, T)
   T.tentative:SetText(#r.tentative > 0 and ("Tentative: " .. table.concat(r.tentative, ", ")) or "")
   local mine = ns.Events.MySignup(ctx.gdb, e.id, ctx.me, ctx.now)
   UI.SetEnabled(T.withdraw, mine ~= nil, "You are not signed up")
-  UI.SetLabel(T.signup, mine and "Change" or "Sign up")
+  local current = mine and mine.role or ns.Events.DefaultRole(ctx.gdb.mine, playerClass())
+  for role, b in pairs(T.roleButtons) do
+    UI.SetActive(b, role == current)
+    b.ekTip = mine and (role == mine.role and "You are signed up as " .. role or "Switch to " .. role)
+      or (role == current and "Sign up as " .. role .. " (your usual role)" or "Sign up as " .. role)
+  end
+  UI.SetActive(T.tent, UI.state.tentative and true or false)
+  if mine then
+    T.signHead:SetText(format("You are in as %s%s. Click another role to switch.", mine.role, mine.tentative and " (tentative)" or ""))
+  else
+    T.signHead:SetText("Click a role to sign up:")
+  end
+  UI.KeepArmed(T.removeEvent, e.id)
   T.removeEvent:SetShown(e.by == ctx.me or ctx.officer)
 end
 

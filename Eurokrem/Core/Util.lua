@@ -123,6 +123,34 @@ function U.When(ts, now)
   return date("%a %H:%M", ts)
 end
 
+--- Dropdown items for a start day: optionally "Now", then today, tomorrow and the five days after
+--- by weekday name. Values: "now" or a day offset (0..6).
+function U.DayChoices(now, withNow)
+  local out = {}
+  if withNow then
+    out[#out + 1] = { value = "now", text = "Now" }
+  end
+  for d = 0, 6 do
+    local text = d == 0 and "Today" or d == 1 and "Tomorrow" or date("%A", now + d * C.DAY)
+    out[#out + 1] = { value = d, text = text, sub = date("%d %b", now + d * C.DAY) }
+  end
+  return out
+end
+
+--- The next whole half hour after `now` as "HH:MM" (the default for a new run or event).
+function U.NextHalfHour(now)
+  local t = (math.floor(now / 1800) + 1) * 1800
+  return date("%H:%M", t)
+end
+
+--- A start stamp from a day choice ("now" or an offset) and "HH:MM". nil, why when not valid.
+function U.StartFrom(day, hhmm, now)
+  if day == "now" then
+    return now
+  end
+  return U.ParseStart(day, hhmm, now)
+end
+
 --- "HH:MM" on the day `dayOffset` days after `now` (local time). nil, reason when the time is not valid.
 function U.ParseStart(dayOffset, hhmm, now)
   local h, m = tostring(hhmm or ""):match("^%s*(%d%d?):(%d%d)%s*$")
