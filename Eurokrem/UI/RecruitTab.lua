@@ -202,6 +202,7 @@ local function build(content, T)
   })
   T.empty = UI.Text(right, { x = 12, y = -78, w = RIGHT_W - 24, h = 30, color = COLOR.dim })
   T.empty:SetWordWrap(true)
+  T.art = UI.Art(right, "empty-recruit", 180, -112)
   local y = -70 - 13 * ROW_H - 8
   T.invHead = UI.Heading(right, "Invite (click, Ctrl+C, paste in chat)", 10, y, RIGHT_W - 20)
   T.invite = UI.CommandBox(right, RIGHT_W - 20, 20)
@@ -230,6 +231,7 @@ local function refresh(ctx, T)
   T.list:SetData(list)
   local n = ns.Recruit.Counts(mine)
   T.head:SetText(format("Players you met (%d, %d joined)", #list, n.joined or 0))
+  T.art:SetShown(#list == 0)
   T.empty:SetText(#list == 0 and "Nobody yet. Target a player you liked and press Add my target." or "")
   local sel = UI.state.prospect and mine.prospects[UI.state.prospect]
   if not sel and list[1] then

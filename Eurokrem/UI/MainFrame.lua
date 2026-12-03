@@ -2,13 +2,17 @@ local _, ns = ...
 local UI = ns.UI
 local COLOR = UI.COLOR
 
--- The one movable window: logo title bar, guild line, close button, the update banner,
--- five bottom tabs and a status line. Tab files call UI.RegisterTab at load time; the frame
--- itself is built on the first Toggle. Actions go through ns.App (Eurokrem.lua).
+-- The one movable window: leather-and-iron background, the spiked header plate with the logo on
+-- it (sticking out over the top edge like a WoW frame), guild line, close button, the update
+-- banner, the bottom tabs and a status line. Tab files call UI.RegisterTab at load time; the
+-- frame itself is built on the first Toggle. Actions go through ns.App (Eurokrem.lua).
 
-local FRAME_W, FRAME_H = 900, 600
+local MEDIA = "Interface\\AddOns\\Eurokrem\\Media\\"
+local FRAME_W, FRAME_H = 900, 640
 local BANNER_H = 24
-UI.CONTENT_W, UI.CONTENT_H = FRAME_W - 24, FRAME_H - 106 - BANNER_H
+local TITLE_H = 86 -- room for the header plate's hanging cloth above the banner
+UI.CONTENT_W, UI.CONTENT_H = FRAME_W - 24, FRAME_H - 106 - BANNER_H - 40
+UI.MEDIA = MEDIA
 
 UI.state = { tab = "boosts" }
 UI.tabDefs = {} -- key -> { label, build(content, T), refresh(ctx, T), badge(ctx) }
@@ -94,13 +98,26 @@ function UI.Create()
     tinsert(UISpecialFrames, "EurokremFrame")
   end
 
-  -- the EUROKREM logo (Media/logo.tga, 512x128 with the wordmark centred) in the title bar
-  local logo = f:CreateTexture(nil, "ARTWORK")
-  logo:SetTexture("Interface\\AddOns\\Eurokrem\\Media\\logo")
-  logo:SetSize(160, 40)
-  logo:SetPoint("TOPLEFT", f, "TOPLEFT", 2, 0)
-  UI.logo = logo
-  UI.guildText = UI.Text(f, { x = 168, y = -16, w = 600, h = 14, color = COLOR.dim })
+  -- background: the 512x512 leather texture, cropped to the window's shape so it is not stretched
+  local bg = f:CreateTexture(nil, "BACKGROUND", nil, 1)
+  bg:SetTexture(MEDIA .. "background")
+  bg:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
+  bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -1, 1)
+  bg:SetTexCoord(0, 1, 0, (FRAME_H - 2) / (FRAME_W - 2))
+  bg:SetVertexColor(0.9, 0.85, 0.85)
+  UI.background = bg
+
+  -- header plate (512x256) centred on the top edge, the EUROKREM logo (512x128) on its face
+  local header = f:CreateTexture(nil, "ARTWORK")
+  header:SetTexture(MEDIA .. "header")
+  header:SetSize(320, 160)
+  header:SetPoint("TOP", f, "TOP", 0, 44)
+  local logo = f:CreateTexture(nil, "OVERLAY")
+  logo:SetTexture(MEDIA .. "logo")
+  logo:SetSize(240, 60)
+  logo:SetPoint("TOP", f, "TOP", 0, 4)
+  UI.header, UI.logo = header, logo
+  UI.guildText = UI.Text(f, { x = 14, y = -16, w = 270, h = 14, color = COLOR.dim })
   UI.closeButton = UI.Button(f, "X", 24, 20, function()
     f:Hide()
   end)
@@ -108,7 +125,7 @@ function UI.Create()
 
   -- update banner: shown only when a guildie runs a newer version
   local banner = UI.NewFrame("Frame", f, FRAME_W - 24, BANNER_H)
-  banner:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -40)
+  banner:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -TITLE_H)
   UI.Backdrop(banner, COLOR.banner, COLOR.bannerEdge)
   UI.bannerText = UI.Text(banner, { x = 8, y = -5, w = FRAME_W - 140, h = 14, color = COLOR.blue })
   local dismiss = UI.Button(banner, "Dismiss", 70, 18, function()
@@ -136,7 +153,7 @@ function UI.Create()
   for _, key in ipairs(UI.tabOrder) do
     local content = CreateFrame("Frame", nil, f)
     content:SetSize(UI.CONTENT_W, UI.CONTENT_H)
-    content:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -44 - BANNER_H - 6)
+    content:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -TITLE_H - BANNER_H - 4)
     content:Hide()
     UI.tabFrames[key] = content
     UI.tabDefs[key].build(content, UI.T[key])

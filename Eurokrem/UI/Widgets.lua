@@ -11,10 +11,11 @@ local floor = math.floor
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 UI.WHITE = WHITE
 
--- Horde palette: iron-dark panels, blood red edges and active states, gold text.
+-- Horde palette: iron-dark panels, blood red edges and active states, gold text. Panels and rows
+-- are a little see-through so the window's leather background shows behind them.
 UI.COLOR = {
   bg = { 0.06, 0.045, 0.04, 0.97 },
-  panel = { 0.095, 0.07, 0.06, 1 },
+  panel = { 0.095, 0.07, 0.06, 0.82 },
   border = { 0.58, 0.12, 0.09, 1 },
   gold = { 1, 0.82, 0.30 },
   text = { 0.90, 0.86, 0.76 },
@@ -24,8 +25,8 @@ UI.COLOR = {
   btn = { 0.20, 0.13, 0.09, 1 },
   btnOn = { 0.50, 0.11, 0.08, 1 },
   btnOff = { 0.13, 0.11, 0.08, 1 },
-  row = { 0.115, 0.085, 0.07, 1 },
-  rowAlt = { 0.09, 0.065, 0.055, 1 },
+  row = { 0.115, 0.085, 0.07, 0.78 },
+  rowAlt = { 0.09, 0.065, 0.055, 0.68 },
   sel = { 0.55, 0.12, 0.08, 0.55 },
   bar = { 0.75, 0.58, 0.18, 1 },
   ok = { 0.30, 0.62, 0.30, 1 },
@@ -538,4 +539,15 @@ function UI.Columns(parent, y, cols)
     local fs = UI.Text(parent, { x = c[1], y = y, w = c[3] or 120, h = 12, color = COLOR.dim })
     fs:SetText(c[2])
   end
+end
+
+--- An illustration from Media/ (a 256x256 TGA), centred at the top of `parent`, `y` down from its
+--- top edge. Hidden until the tab shows it (for example when its list is empty).
+function UI.Art(parent, name, size, y)
+  local t = parent:CreateTexture(nil, "ARTWORK")
+  t:SetTexture("Interface\\AddOns\\Eurokrem\\Media\\" .. name)
+  t:SetSize(size, size)
+  t:SetPoint("TOP", parent, "TOP", 0, y)
+  t:Hide()
+  return t
 end

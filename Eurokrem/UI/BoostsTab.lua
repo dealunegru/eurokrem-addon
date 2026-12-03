@@ -310,6 +310,7 @@ local function build(content, T)
     end,
   })
   T.offersEmpty = UI.Text(left, { x = 12, y = -46, w = 500, h = 14, color = COLOR.dim })
+  T.offersArt = UI.Art(left, "empty-boosts", 150, -66)
 
   local ry = -38 - 9 * ROW_H - 8
   UI.Heading(left, "Boost requests", 10, ry)
@@ -375,6 +376,7 @@ local function refresh(ctx, T)
   local offers = B.Offers(ctx.gdb, ctx.now, T.search:GetText(), UI.CycleGet(T.filter))
   T.offers:SetData(offers)
   T.count:SetText(format("%d run%s", #offers, #offers == 1 and "" or "s"))
+  T.offersArt:SetShown(#offers == 0)
   T.offersEmpty:SetText(#offers == 0 and "No runs right now. Post one, or ask for a boost and boosters will see it." or "")
   local reqs = B.Requests(ctx.gdb, ctx.now)
   T.requests:SetData(reqs)

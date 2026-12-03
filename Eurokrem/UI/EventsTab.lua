@@ -185,6 +185,7 @@ local function build(content, T)
     end,
   })
   T.empty = UI.Text(left, { x = 12, y = -32, w = LEFT_W - 24, h = 14, color = COLOR.dim })
+  T.art = UI.Art(left, "empty-events", 180, -60)
 
   local right = UI.Panel(content, RIGHT_W, H, LEFT_W + 12, -28)
   T.detail = CreateFrame("Frame", nil, right)
@@ -202,6 +203,7 @@ end
 local function refresh(ctx, T)
   local events = ns.Events.Upcoming(ctx.gdb, ctx.now)
   T.list:SetData(events)
+  T.art:SetShown(#events == 0)
   T.empty:SetText(#events == 0 and "No events planned. Click + New event." or "")
   T.event = nil
   for _, e in ipairs(events) do

@@ -67,6 +67,7 @@ local function build(content, T)
   })
   T.empty = UI.Text(list, { x = 12, y = -30, w = LIST_W - 24, h = 30, color = COLOR.dim })
   T.empty:SetWordWrap(true)
+  T.art = UI.Art(list, "empty-crafters", 200, -76)
 
   local side = UI.Panel(content, SIDE_W, H, LIST_W + 12, -28)
   UI.Heading(side, "Your shared professions", 10, -6)
@@ -92,6 +93,7 @@ local function refresh(ctx, T)
   local rows, total = ns.Crafters.Search(ctx.gdb, ctx.now, T.search:GetText(), UI.CycleGet(T.prof), 300)
   T.list:SetData(rows)
   T.count:SetText(total > #rows and format("%d recipes (first %d shown)", total, #rows) or format("%d recipes", total))
+  T.art:SetShown(#rows == 0)
   local anyCrafts = #ns.Store.List(ctx.gdb, "craft", ctx.now) > 0
   if not anyCrafts then
     T.empty:SetText("No recipes shared yet. Crafters: open your profession window once and your recipes show up here for everyone.")

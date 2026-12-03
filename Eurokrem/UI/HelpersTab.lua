@@ -107,6 +107,7 @@ local function build(content, T)
   })
   T.helpersEmpty = UI.Text(left, { x = 12, y = -46, w = LEFT_W - 24, h = 30, color = COLOR.dim })
   T.helpersEmpty:SetWordWrap(true)
+  T.helpersArt = UI.Art(left, "empty-helpers", 180, -90)
 
   local right = UI.Panel(content, RIGHT_W, H, LEFT_W + 12, -30)
   UI.Heading(right, "Help requests", 10, -6)
@@ -199,6 +200,7 @@ local function refresh(ctx, T)
     end
   end
   T.helpersHead:SetText(format("Helpers available (%d online)", online))
+  T.helpersArt:SetShown(#list == 0)
   T.helpersEmpty:SetText(#list == 0 and "Nobody is listed right now. Tick what you help with above and click I'm available." or "")
   local reqs = ns.Helpers.Requests(ctx.gdb, ctx.now)
   T.requests:SetData(reqs)

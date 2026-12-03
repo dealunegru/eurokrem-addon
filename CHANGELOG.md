@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-03)
+
+New look.
+
+- Dark leather-and-iron background behind the whole window, with panels that let it show through.
+- A spiked iron header plate with red cloth at the top of the window, the EUROKREM logo on it.
+- Illustrations on empty tabs: a bored orc on a chest (no runs yet), a troll with a lantern (no helpers), a goblin at his anvil (no recipes), a tauren on a war drum (no events), and a skeleton waving the guild banner (no players on your recruit list).
+
 ## 0.3.0 (2026-12-03)
 
 Recruiting.

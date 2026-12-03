@@ -13,7 +13,7 @@ SRC, OUT = os.path.join(HERE, "source"), os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
 
-def cut_green(img, enclosed=False):
+def cut_green(img, enclosed=False, tol=70):
     """RGBA copy with the green background made transparent, edges despilled.
 
     Only green touching the border is removed, so green skin inside outlines survives. With
@@ -27,7 +27,7 @@ def cut_green(img, enclosed=False):
     bg = np.isin(labels, border[border > 0])
     if enclosed:
         ref = np.median(a[bg], axis=0)
-        close = (np.abs(a - ref).sum(axis=2) < 70) & greenish
+        close = (np.abs(a - ref).sum(axis=2) < tol) & greenish
         lab2, n = ndimage.label(close)
         sizes = ndimage.sum(close, lab2, range(1, n + 1))
         bg |= np.isin(lab2, [i + 1 for i, s in enumerate(sizes) if s >= 4])
@@ -93,3 +93,41 @@ for name in ("ninjaloot", "wipe", "oom"):
 for f in sorted(os.listdir(OUT)):
     p = os.path.join(OUT, f)
     print(f"{f:28s} {Image.open(p).size}  {os.path.getsize(p) // 1024} KB")
+
+
+# ---------------------------------------------------------------------------------------------
+# Addon textures (Eurokrem/Media): power-of-two TGA files the game can load
+# ---------------------------------------------------------------------------------------------
+MEDIA = os.path.join(HERE, "..", "Eurokrem", "Media")
+ADDON_SRC = os.path.join(SRC, "addon")
+
+
+def fit(img, w, h):
+    """Scale to fit inside w x h, centred on a transparent canvas of exactly w x h."""
+    img = img.copy()
+    img.thumbnail((w, h), Image.LANCZOS)
+    canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    canvas.paste(img, ((w - img.width) // 2, (h - img.height) // 2), img)
+    return canvas
+
+
+if os.path.isdir(ADDON_SRC):
+    def addon_src(name):
+        return Image.open(os.path.join(ADDON_SRC, name))
+
+    # window background: 512 square, shown cropped to the window's 3:2 shape (SetTexCoord in MainFrame)
+    addon_src("ui-background.jpg").convert("RGBA").resize((512, 512), Image.LANCZOS).save(os.path.join(MEDIA, "background.tga"))
+    # header plate: crop the plate and the top of the cloth, 512 x 256
+    hdr = cut_green(addon_src("ui-header.jpg"), enclosed=True)
+    hdr = trim(hdr, 4)
+    hdr = hdr.crop((0, 0, hdr.width, int(hdr.height * 0.80)))
+    fit(hdr, 512, 256).save(os.path.join(MEDIA, "header.tga"))
+    # empty-state illustrations: 256 square; green skin and eyes stay (edge-only cut)
+    # tol: how close to the background green an enclosed pocket must be to go; tight (25) where
+    # green skin is near the background colour, None = edge-only (eyes or skin that must stay)
+    # (measured: background pockets sit 7-33 from the edge green; troll skin 47-61, skeleton eyes 76-96)
+    for name, tol in (("empty-boosts", 35), ("empty-helpers", 35), ("empty-crafters", 40),
+                      ("empty-events", 70), ("empty-recruit", 40)):
+        fit(trim(cut_green(addon_src(name + ".jpg"), tol is not None, tol or 70), 6), 256, 256).save(os.path.join(MEDIA, name + ".tga"))
+    for f in sorted(os.listdir(MEDIA)):
+        print(f"Media/{f:20s} {Image.open(os.path.join(MEDIA, f)).size}  {os.path.getsize(os.path.join(MEDIA, f)) // 1024} KB")

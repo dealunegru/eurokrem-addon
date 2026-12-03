@@ -22,6 +22,14 @@ step_lint() {
     echo "$hits"
     rc=1
   fi
+  # texture paths in Lua strings need doubled backslashes ("Interface\\AddOns\\..."); a single one
+  # is an escape that silently breaks the path. Matches "Interface" followed by ONE backslash and a letter.
+  hits=$(grep -rnE --include='*.lua' --exclude-dir=Libs 'Interface[\][A-Za-z]' Eurokrem || true)
+  if [ -n "$hits" ]; then
+    echo "texture path with single backslashes:"
+    echo "$hits"
+    rc=1
+  fi
   return "$rc"
 }
 
