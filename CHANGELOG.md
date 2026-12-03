@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (2026-12-03)
+
+Events calendar.
+
+- **Calendar view** on the Events tab: switch between List and Calendar at the top left. The calendar shows this week and the next three, Monday first, with today marked in gold and each event's time and name on its day. Hover a day to see all its events and how many signed up.
+- **Click a day** to open its event on the right. Click again to move to the next event that day. Click an empty day to plan an event on it: the form opens with that day already picked.
+- **Plan further ahead**: events can be set up to four weeks out (it was one week). Boost runs still take a day within the week.
+- The Events tab remembers whether you last used List or Calendar.
+
 ## 0.5.0 (2026-12-03)
 
 Easier to read and use (the ergonomic pass in docs/mockup/ergonomics.html).

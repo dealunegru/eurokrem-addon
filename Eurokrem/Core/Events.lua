@@ -14,6 +14,9 @@ function Events.New(by, f, now)
   if type(f.start) ~= "number" or f.start < now - C.HOUR then
     return nil, "Start time is in the past"
   end
+  if f.start >= U.DayStart(now, C.EVENT_DAYS) then
+    return nil, format("Events can be planned up to %d weeks ahead", C.EVENT_DAYS / 7)
+  end
   if not tContains(C.EVENT_SIZES, f.size) then
     return nil, "Pick a group size"
   end
@@ -30,6 +33,27 @@ function Events.Upcoming(gdb, now)
     return a.id < b.id
   end)
   return list
+end
+
+--- The events of `days` calendar days from `first` (a local midnight), by day:
+--- { [0] = {events of day 0}, [1] = {...}, ... }. `list` is sorted by start, as Upcoming gives it.
+function Events.ByDay(list, first, days)
+  local out, edges = {}, {}
+  for i = 0, days do
+    edges[i] = U.DayStart(first, i)
+  end
+  for i = 0, days - 1 do
+    out[i] = {}
+  end
+  for _, e in ipairs(list) do
+    for i = 0, days - 1 do
+      if e.start >= edges[i] and e.start < edges[i + 1] then
+        out[i][#out[i] + 1] = e
+        break
+      end
+    end
+  end
+  return out
 end
 
 local function signupId(eventId, by)

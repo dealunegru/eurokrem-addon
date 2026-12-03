@@ -2,12 +2,16 @@ local _, ns = ...
 local UI, C, U = ns.UI, ns.C, ns.U
 local COLOR = UI.COLOR
 
--- Events tab. Left: upcoming events (click one). Right: the chosen event's sign-ups by role with
--- one-click role buttons (Tank / Healer / DPS, the usual one highlighted), tentative and withdraw,
--- or the form for a new event.
+-- Events tab. Left: upcoming events as a list or as a four-week calendar (click one). Right: the
+-- chosen event's sign-ups by role with one-click role buttons (Tank / Healer / DPS, the usual one
+-- highlighted), tentative and withdraw, or the form for a new event. Clicking an empty day in the
+-- calendar opens the form on that day.
 
 local ROW_H = 24
 local LEFT_W, RIGHT_W = 470, 394
+local WEEKS = C.EVENT_DAYS / 7
+local CAL_LINES = 4 -- event lines in one calendar day
+local WEEKDAYS = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
 
 local function playerClass()
   if UnitClass then
@@ -36,6 +40,55 @@ function UI.CreateEvent(title, dayOffset, hhmm, size, note)
   UI.state.event = rec.id
   UI.state.eventForm = false
   return UI.Result(true, "Event created: " .. rec.title)
+end
+
+--- "list" or "cal", remembered per guild.
+function UI.EventView()
+  local ctx = UI.Cur()
+  return (ctx.gdb and ctx.gdb.mine.eventView == "cal") and "cal" or "list"
+end
+
+function UI.SetEventView(view)
+  local ctx = UI.Ctx()
+  if ctx.gdb then
+    ctx.gdb.mine.eventView = (view == "cal") and "cal" or "list"
+  end
+  UI.Refresh()
+end
+
+--- Click on calendar day `i` (0 = the Monday of this week). A day with events selects its first
+--- event, and each further click moves to the next one that day. An empty day from today on opens
+--- the new-event form on that day. Returns true when something happened.
+function UI.CalendarPick(i)
+  local ctx = UI.Ctx()
+  local first = U.WeekStart(ctx.now)
+  local byDay = ns.Events.ByDay(ns.Events.Upcoming(ctx.gdb, ctx.now), first, C.EVENT_DAYS)
+  local list = byDay[i]
+  if not list then
+    return false
+  end
+  UI.state.calDay = i
+  if #list > 0 then
+    local pick = 1
+    for k, e in ipairs(list) do
+      if e.id == UI.state.event and not UI.state.eventForm then
+        pick = k % #list + 1
+      end
+    end
+    UI.state.event = list[pick].id
+    UI.state.eventForm = false
+    UI.Refresh()
+    return true
+  end
+  local offset = i - (U.DayStart(ctx.now) - first + C.HOUR) / C.DAY -- + 1 h: a 23 h day still counts
+  offset = math.floor(offset + 0.5)
+  if offset < 0 then
+    return UI.Result(false, "That day is over")
+  end
+  UI.state.eventForm = true
+  UI.state.formDay = offset
+  UI.Refresh()
+  return true
 end
 
 function UI.SignUp(event, role, tentative)
@@ -127,7 +180,8 @@ local function buildForm(p, T)
   T.nTitle:SetPoint("TOPLEFT", p, "TOPLEFT", 96, -30)
   row("Day", -56)
   T.nDay = UI.Dropdown(p, 160, 20)
-  UI.DropdownItems(T.nDay, U.DayChoices(U.Now(), false))
+  UI.DropdownItems(T.nDay, U.DayChoices(U.Now(), false, C.EVENT_DAYS))
+  T.nDayFrom = U.DayStart(U.Now())
   T.nDay:SetPoint("TOPLEFT", p, "TOPLEFT", 96, -56)
   row("Time", -82)
   T.nTime = UI.Input(p, 60, 20, { max = 5, placeholder = "20:30" })
@@ -158,9 +212,131 @@ local function buildForm(p, T)
   cancel:SetPoint("TOPLEFT", p, "TOPLEFT", 126, -170)
 end
 
+local function buildCalendar(p, T, H)
+  local gap = 1
+  local cw = math.floor((LEFT_W - 16 - 6 * gap) / 7)
+  local top = -24
+  local ch = math.floor((H + top - 26 - (WEEKS - 1) * gap) / WEEKS)
+  for i, name in ipairs(WEEKDAYS) do
+    local fs = UI.Text(p, { x = 8 + (i - 1) * (cw + gap) + 4, y = -8, w = cw - 8, h = 12, color = COLOR.dim })
+    fs:SetText(name)
+  end
+  T.cells = {}
+  for i = 0, C.EVENT_DAYS - 1 do
+    local col, rowN = i % 7, math.floor(i / 7)
+    local cell = CreateFrame("Button", nil, p)
+    cell:SetSize(cw, ch)
+    cell:SetPoint("TOPLEFT", p, "TOPLEFT", 8 + col * (cw + gap), top - rowN * (ch + gap))
+    cell.ekBg = cell:CreateTexture(nil, "BACKGROUND")
+    cell.ekBg:SetAllPoints(cell)
+    cell.ekSel = cell:CreateTexture(nil, "BORDER")
+    cell.ekSel:SetAllPoints(cell)
+    UI.Fill(cell.ekSel, COLOR.sel)
+    cell.ekSel:Hide()
+    cell.ekToday = cell:CreateTexture(nil, "ARTWORK") -- a gold stripe along the top of today
+    cell.ekToday:SetHeight(2)
+    cell.ekToday:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
+    cell.ekToday:SetPoint("TOPRIGHT", cell, "TOPRIGHT", 0, 0)
+    UI.Fill(cell.ekToday, COLOR.gold)
+    cell.ekToday:Hide()
+    local hl = cell:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints(cell)
+    hl:SetColorTexture(1, 1, 1, 0.10)
+    cell.num = UI.Text(cell, { x = 4, y = -3, w = cw - 8, h = 12 })
+    cell.lines = {}
+    for k = 1, CAL_LINES do
+      cell.lines[k] = UI.Text(cell, { x = 4, y = -3 - k * 18, w = cw - 6, h = 12 })
+    end
+    cell:EnableMouse(true)
+    cell:RegisterForClicks("LeftButtonUp")
+    cell:SetScript("OnClick", function()
+      UI.lastClicked = cell
+      UI.CalendarPick(i)
+      UI.lastClicked = nil
+    end)
+    cell:SetScript("OnEnter", function(self)
+      if self.ekTip and GameTooltip then
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(self.ekTip, 1, 1, 1, 1, true)
+        GameTooltip:Show()
+      end
+    end)
+    cell:SetScript("OnLeave", function()
+      if GameTooltip then
+        GameTooltip:Hide()
+      end
+    end)
+    cell.ekTip = false
+    T.cells[i] = cell
+  end
+  T.calLegend = UI.Text(p, { x = 10, y = -(H - 22), w = LEFT_W - 20, h = 14, color = COLOR.dim })
+end
+
+local function paintCalendar(ctx, T, events)
+  local first = U.WeekStart(ctx.now)
+  local today = U.DayStart(ctx.now)
+  local byDay = ns.Events.ByDay(events, first, C.EVENT_DAYS)
+  local selected = UI.state.eventForm and UI.state.calDay or nil
+  for i = 0, C.EVENT_DAYS - 1 do
+    local cell, list = T.cells[i], byDay[i]
+    local dayT = U.DayStart(first, i)
+    local d = date("*t", dayT + 12 * C.HOUR)
+    local past = dayT < today
+    local isToday = dayT == today
+    UI.Fill(cell.ekBg, past and COLOR.btnOff or ((math.floor(i / 7) % 2 == 0) and COLOR.row or COLOR.rowAlt))
+    cell.ekToday:SetShown(isToday)
+    cell.num:SetText((i == 0 or d.day == 1) and date("%d %b", dayT + 12 * C.HOUR) or tostring(d.day))
+    local c = isToday and COLOR.gold or (past and COLOR.dim or COLOR.text)
+    cell.num:SetTextColor(c[1], c[2], c[3])
+    local isSel = selected == i
+    local tip = { date("%A %d %B", dayT + 12 * C.HOUR) }
+    for k = 1, CAL_LINES do
+      local e = list[k]
+      local line = cell.lines[k]
+      if k == CAL_LINES and #list > CAL_LINES then
+        line:SetText(format("+%d more", #list - CAL_LINES + 1))
+        line:SetTextColor(COLOR.dim[1], COLOR.dim[2], COLOR.dim[3])
+      elseif e then
+        line:SetText(date("%H:%M", e.start) .. " " .. e.title)
+        local lc = (e.id == UI.state.event and not UI.state.eventForm) and COLOR.gold or COLOR.text
+        line:SetTextColor(lc[1], lc[2], lc[3])
+      else
+        line:SetText("")
+      end
+    end
+    for _, e in ipairs(list) do
+      local r = ns.Events.Roster(ctx.gdb, e.id, ctx.now)
+      tip[#tip + 1] = format("%s  %s  (%d/%d)", date("%H:%M", e.start), e.title, r.total, e.size)
+      if e.id == UI.state.event and not UI.state.eventForm then
+        isSel = true
+      end
+    end
+    if #list == 0 then
+      tip[#tip + 1] = past and "Nothing planned." or "Nothing planned. Click to plan an event on this day."
+    elseif #list > 1 then
+      tip[#tip + 1] = "Click again for the next event that day."
+    end
+    cell.ekSel:SetShown(isSel)
+    cell.ekTip = table.concat(tip, "\n")
+  end
+  local last = U.DayStart(first, C.EVENT_DAYS - 1) + 12 * C.HOUR
+  T.calLegend:SetText(format("%s to %s.  %s", date("%d %b", first + 12 * C.HOUR), date("%d %b", last),
+    #events == 0 and "No events yet: click a day to plan one." or "Click a day to open it, or an empty day to plan one."))
+end
+
 local function build(content, T)
   local H = UI.CONTENT_H - 28
-  local hint = UI.Text(content, { x = 0, y = -5, w = 500, h = 14, color = COLOR.dim })
+  T.viewList = UI.Button(content, "List", 56, 22, function()
+    UI.SetEventView("list")
+  end)
+  T.viewList:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -1)
+  T.viewList.ekTip = "Upcoming events, soonest first"
+  T.viewCal = UI.Button(content, "Calendar", 80, 22, function()
+    UI.SetEventView("cal")
+  end)
+  T.viewCal:SetPoint("TOPLEFT", content, "TOPLEFT", 60, -1)
+  T.viewCal.ekTip = "This week and the next three"
+  local hint = UI.Text(content, { x = 152, y = -5, w = 560, h = 14, color = COLOR.dim })
   hint:SetText("Times show in your own clock. Sign-ups sync to everyone with the addon.")
   local new = UI.Button(content, "+ New event", 110, 22, function()
     UI.state.eventForm = true
@@ -168,7 +344,13 @@ local function build(content, T)
   end)
   new:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -1)
 
-  local left = UI.Panel(content, LEFT_W, H, 0, -28)
+  local panel = UI.Panel(content, LEFT_W, H, 0, -28)
+  T.calView = CreateFrame("Frame", nil, panel)
+  T.calView:SetAllPoints(panel)
+  buildCalendar(T.calView, T, H)
+  local left = CreateFrame("Frame", nil, panel)
+  left:SetAllPoints(panel)
+  T.listView = left
   UI.Columns(left, -8, { { 12, "When" }, { 112, "Event" }, { 282, "Lead" }, { 372, "Signed" } })
   T.list = UI.List(left, {
     x = 8, y = -24, width = LEFT_W - 16, rows = 16, rowH = ROW_H,
@@ -211,9 +393,14 @@ end
 
 local function refresh(ctx, T)
   local events = ns.Events.Upcoming(ctx.gdb, ctx.now)
+  local cal = UI.EventView() == "cal"
+  UI.SetActive(T.viewList, not cal)
+  UI.SetActive(T.viewCal, cal)
+  T.listView:SetShown(not cal)
+  T.calView:SetShown(cal)
   T.list:SetData(events)
   T.art:SetShown(#events == 0)
-  T.empty:SetText(#events == 0 and "No events planned. Click + New event." or "")
+  T.empty:SetText(#events == 0 and "No events planned. Click + New event, or plan one in the Calendar." or "")
   T.event = nil
   for _, e in ipairs(events) do
     if e.id == UI.state.event then
@@ -227,7 +414,19 @@ local function refresh(ctx, T)
   local showForm = UI.state.eventForm or not T.event
   T.form:SetShown(showForm and true or false)
   T.detail:SetShown(not showForm)
+  if cal then
+    paintCalendar(ctx, T, events)
+  end
   if showForm then
+    local today = U.DayStart(ctx.now)
+    if T.nDayFrom ~= today then -- a new day: the choices start from today again
+      UI.DropdownItems(T.nDay, U.DayChoices(ctx.now, false, C.EVENT_DAYS))
+      T.nDayFrom = today
+    end
+    if UI.state.formDay then
+      UI.DropdownSet(T.nDay, UI.state.formDay)
+      UI.state.formDay = nil
+    end
     return
   end
   local e = T.event

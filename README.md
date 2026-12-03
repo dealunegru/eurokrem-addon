@@ -9,7 +9,7 @@ One window (`/ekr` or the minimap crest), six tabs:
 - **Boosts**: boosters post runs (dungeon, levels, spots, guild price, start). Guildies click *Ask spot*; the booster invites them from *My runs*. Lowbies post boost requests. Optional one-line announcement in /g, at most once every 5 minutes.
 - **Helpers**: members tick what they help with (quests, dungeons, crafting, summons, new players, gold advice) and list themselves for an hour. Help requests ping only the matching helpers.
 - **Crafters**: guild-wide recipe search. Each crafter's recipes are shared when they open their profession window.
-- **Events**: guild runs with Tank / Healer / DPS sign-ups and tentative.
+- **Events**: guild runs with Tank / Healer / DPS sign-ups and tentative, as a list or a four-week calendar, planned up to four weeks ahead.
 - **Guild**: message of the day, rules, welcome whisper, boost price cap and Discord link (officers edit), members and the addon version each runs.
 - **Recruit**: the recruitment ad with a 15-minute cooldown, the Discord link to copy, and your own list of players met, with the whisper and the `/ginvite` line to copy.
 

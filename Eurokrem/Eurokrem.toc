@@ -2,7 +2,7 @@
 ## Title: EUROKREM
 ## Notes: Horde guild addon for <EUROKREM>: boost listings, helpers, crafters, events, recruiting and guild info, synced between guildies.
 ## Author: Daniel Mihaies
-## Version: 0.5.0
+## Version: 0.6.0
 ## X-License: MIT
 ## IconTexture: Interface\AddOns\Eurokrem\Media\icon
 ## SavedVariables: EurokremDB

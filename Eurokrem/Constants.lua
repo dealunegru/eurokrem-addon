@@ -79,6 +79,7 @@ ns.C = {
   EVENT_SIZES = { 5, 10, 20, 40 },
   -- Tanks, healers, DPS wanted for each event size.
   EVENT_NEEDS = { [5] = { 1, 1, 3 }, [10] = { 2, 3, 5 }, [20] = { 3, 5, 12 }, [40] = { 5, 10, 25 } },
+  EVENT_DAYS = 28, -- how far ahead an event can be planned: the four weeks the calendar shows
 
   -- Dungeons a Horde guild runs, with their usual level ranges (about; the booster can change them).
   -- The Stockade is left out: it is inside Stormwind.

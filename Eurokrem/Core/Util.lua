@@ -125,16 +125,30 @@ end
 
 --- Dropdown items for a start day: optionally "Now", then today, tomorrow and the five days after
 --- by weekday name. Values: "now" or a day offset (0..6).
-function U.DayChoices(now, withNow)
+function U.DayChoices(now, withNow, days)
   local out = {}
   if withNow then
     out[#out + 1] = { value = "now", text = "Now" }
   end
-  for d = 0, 6 do
-    local text = d == 0 and "Today" or d == 1 and "Tomorrow" or date("%A", now + d * C.DAY)
-    out[#out + 1] = { value = d, text = text, sub = date("%d %b", now + d * C.DAY) }
+  for d = 0, (days or 7) - 1 do
+    local t = U.DayStart(now, d) + 12 * C.HOUR -- midday, so a clock change never lands on the wrong day
+    local text = d == 0 and "Today" or d == 1 and "Tomorrow" or (d < 7 and date("%A", t) or date("%a %d %b", t))
+    out[#out + 1] = { value = d, text = text, sub = d < 7 and date("%d %b", t) or nil }
   end
   return out
+end
+
+--- Local midnight of the day `offset` days after the day of `ts` (calendar days, so clock changes
+--- do not shift it).
+function U.DayStart(ts, offset)
+  local d = date("*t", ts)
+  return time({ year = d.year, month = d.month, day = d.day + (offset or 0), hour = 0, min = 0, sec = 0 })
+end
+
+--- Local midnight of the Monday of the week holding `ts`.
+function U.WeekStart(ts)
+  local wday = date("*t", ts).wday -- 1 = Sunday
+  return U.DayStart(ts, -((wday + 5) % 7))
 end
 
 --- The next whole half hour after `now` as "HH:MM" (the default for a new run or event).
@@ -158,8 +172,8 @@ function U.ParseStart(dayOffset, hhmm, now)
   if not h or h > 23 or m > 59 then
     return nil, "Time must look like 20:30"
   end
-  local d = date("*t", now + (dayOffset or 0) * C.DAY)
-  return time({ year = d.year, month = d.month, day = d.day, hour = h, min = m, sec = 0 })
+  local d = date("*t", now)
+  return time({ year = d.year, month = d.month, day = d.day + (dayOffset or 0), hour = h, min = m, sec = 0 })
 end
 
 ----------------------------------------------------------------------------------------------

@@ -38,7 +38,15 @@ Check: "Post + announce in /g" puts one line in guild chat. A second press withi
 5. Key Bindings > AddOns > EUROKREM: bind a key, and it opens and closes the window.
 6. In the run form, Tab moves to the next box and Enter posts.
 
+## Calendar checks (0.6.0)
+
+1. Events > Calendar: seven columns Mon to Sun, four rows. Today has a gold line on top and a gold date; earlier days this week are greyed.
+2. Create an event three weeks out: it appears on that day as "20:30 Name". A guildie with the addon sees it on the same day (in their own clock).
+3. Click that day: the event opens on the right. With two events on one day, a second click moves to the other one.
+4. Click an empty day from today on: the New event form opens with that day in the Day list. Clicking a greyed day says "That day is over".
+5. Huge text size: day numbers and event lines are not cut off vertically, and the bottom line (the date range) stays inside the panel.
+6. `/reload`: the Events tab opens in the view you last used.
+
 ## Not done in this build
 
 - Reagent lists for recipes (only names are shared, to keep messages small).
-- A calendar view. Events are a list.
